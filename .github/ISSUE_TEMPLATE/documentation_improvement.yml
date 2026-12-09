@@ -1,0 +1,26 @@
+name: Documentation improvement
+description: Suggest a correction or improvement to the documentation.
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Documentation location
+      description: Provide a link or path to the relevant page or section, if applicable.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What needs improving?
+      description: Describe what is missing, unclear, or incorrect.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested improvement
+      description: Describe how the documentation could be improved.
+    validations:
+      required: true
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context

@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a problem with Laurium.
+body:
+  - type: markdown
+    attributes:
+      value: Please do not include sensitive data, credentials, or confidential text.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include a minimal example using synthetic or non-sensitive data.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include your Laurium and Python versions, operating system, and any relevant dependencies or model provider.
+    validations:
+      required: true
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Add any relevant error messages or other context, excluding sensitive information.

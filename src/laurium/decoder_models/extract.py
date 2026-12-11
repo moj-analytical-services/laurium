@@ -142,7 +142,7 @@ class BatchExtractor:
                 return processed_results
 
         except OutputParserException as e:
-            self.logger.error(f"Batch processing failed completely: {str(e)}")
+            self.logger.error("Batch processing failed: %s", type(e).__name__)
             processed_results = [failure_result] * len(texts)
         except ConnectError as e:
             raise RuntimeError(
@@ -164,14 +164,21 @@ class BatchExtractor:
                     except Exception as e:
                         if attempt == (self.max_retries - 1):
                             self.logger.error(
-                                f"Individual processing failed for text {i} "
-                                f"after {self.max_retries} attempts: {str(e)}"
+                                "Individual processing failed for text %d "
+                                "after %d attempts: %s",
+                                i,
+                                self.max_retries,
+                                type(e).__name__,
                             )
 
                         else:
                             self.logger.warning(
-                                f"Attempt {attempt + 1}/{self.max_retries} "
-                                f"failed for text {i}: {str(e)}. Retrying..."
+                                "Attempt %d/%d failed for text %d: %s. "
+                                "Retrying...",
+                                attempt + 1,
+                                self.max_retries,
+                                i,
+                                type(e).__name__,
                             )
 
         return processed_results

@@ -221,13 +221,16 @@ class BatchExtractor:
         Notes
         -----
         The method preserves all original columns and adds or updates
-        the specified output attribute columns.
+        the specified output attribute columns. Rows retain their input index
+        and order, including repeated index labels.
         """
         texts = chunk_df[text_column].tolist()
         extracted_results = self._process_texts(texts)
 
         # Create a DataFrame from the extracted results and combine with the
         # original input DataFrame
-        extracted_results_df = pd.DataFrame(extracted_results)
+        extracted_results_df = pd.DataFrame(
+            extracted_results, index=chunk_df.index
+        )
         merged_df = pd.concat([chunk_df, extracted_results_df], axis=1)
         return merged_df

@@ -94,7 +94,7 @@ class BatchExtractor:
         self.prompt = prompt
         self.logger = logging.getLogger(__name__)
         self.parser = parser
-        self.chain = {"text": lambda x: x} | prompt | llm | parser
+        self.chain = prompt | llm | parser
 
     def _process_batch(self, texts: list[str]) -> list[dict]:
         """

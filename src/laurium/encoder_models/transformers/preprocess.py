@@ -153,8 +153,8 @@ class Preprocessor:
         Returns
         -------
         dict
-            Tokenizer outputs with keys 'input_ids', 'token_type_ids',
-            'attention_mask'; values are PyTorch tensors with dimensions
+            Tokenizer outputs include 'input_ids', 'attention_mask' and
+            optionally 'token_type_ids'. Values are tensors with dimensions
             (batch_size, max_length).
         """
         tokenizer_outputs = self.tokenizer(
@@ -177,18 +177,21 @@ class Preprocessor:
         Parameters
         ----------
         tokenizer_outputs : dict
-            Dictionary containing 'input_ids', 'token_type_ids',
-            'attention_mask'.
+            Dictionary containing 'input_ids', 'attention_mask' and
+            optionally 'token_type_ids'.
 
         Returns
         -------
         torch.utils.data.TensorDataset
             Dataset for use with PyTorch DataLoaders.
         """
-        input_ids, token_type_ids, attention_mask = tokenizer_outputs.values()
-        dataset = TensorDataset(input_ids, token_type_ids, attention_mask)
-
-        return dataset
+        input_ids = tokenizer_outputs["input_ids"]
+        attention_mask = tokenizer_outputs["attention_mask"]
+        if "token_type_ids" in tokenizer_outputs:
+            return TensorDataset(
+                input_ids, tokenizer_outputs["token_type_ids"], attention_mask
+            )
+        return TensorDataset(input_ids, attention_mask)
 
     def tensor_dataset_to_dataloader(
         self, dataset: TensorDataset, shuffle: bool = False
@@ -199,7 +202,7 @@ class Preprocessor:
         Parameters
         ----------
         dataset : torch.utils.data.TensorDataset
-            Dataset containing 'input_ids', 'token_type_ids', 'attention_mask'.
+            Dataset with input IDs, optional token type IDs, then a mask.
         shuffle : bool, optional
             Whether to shuffle the dataset. Useful for training.
             Default is False.
@@ -228,7 +231,7 @@ class Preprocessor:
         -------
         torch.utils.data.DataLoader
             Iterable DataLoader where each sample contains 'input_ids',
-            'token_type_ids', and 'attention_mask'.
+            optional 'token_type_ids', then 'attention_mask'.
         """
         tokenizer_outputs = self.tokenize_text_pairs(contexts, hypotheses)
         dataset = self.tokenizer_outputs_to_tensor_dataset(tokenizer_outputs)
@@ -254,7 +257,7 @@ class Preprocessor:
         -------
         torch.utils.data.DataLoader
             Iterable DataLoader where each sample contains 'input_ids',
-            'token_type_ids', and 'attention_mask'.
+            optional 'token_type_ids', then 'attention_mask'.
         """
         cluster_ids = df_context["cluster_id"].tolist()
         contexts = df_context["context"].tolist()

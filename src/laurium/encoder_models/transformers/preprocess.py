@@ -237,7 +237,10 @@ class Preprocessor:
         return dataloader
 
     def df_context_to_dataloader(
-        self, df_context: pd.DataFrame, genders_dict: dict[int, str]
+        self,
+        df_context: pd.DataFrame,
+        genders_dict: dict[int, str],
+        hypothesis_dict: Optional[dict[str, str]] = None,
     ) -> DataLoader:
         """
         Given contexts and a genders dictionary, returns a PyTorch DataLoader.
@@ -249,6 +252,9 @@ class Preprocessor:
         genders_dict : dict
             Dictionary with cluster IDs (int) as keys and genders
             (str, 'F'/'M') as values.
+        hypothesis_dict : dict, optional
+            Map each gender label to its hypothesis. Required when
+            gendered_hypotheses is True.
 
         Returns
         -------
@@ -259,7 +265,9 @@ class Preprocessor:
         cluster_ids = df_context["cluster_id"].tolist()
         contexts = df_context["context"].tolist()
         hypotheses = self.get_hypotheses(
-            cluster_ids=cluster_ids, genders_dict=genders_dict
+            cluster_ids=cluster_ids,
+            genders_dict=genders_dict,
+            hypothesis_dict=hypothesis_dict,
         )
 
         return self.text_pair_to_dataloader(contexts, hypotheses)

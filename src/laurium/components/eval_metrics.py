@@ -1,14 +1,19 @@
 """Submodule for computing metrics as required by fine_tuner."""
 
-import evaluate
 import numpy as np
+from sklearn.metrics import (
+    accuracy_score,
+    f1_score,
+    precision_score,
+    recall_score,
+)
 
 
 def compute_metrics(
     eval_pred: tuple[np.ndarray, np.ndarray],
     metrics: list[str],
-    config_name: str = "multiclass",
-    average: str = "macro",
+    config_name: str | None = "multiclass",
+    average: str | None = "macro",
 ) -> dict:
     """Calculate metrics scores for model predictions.
 
@@ -24,9 +29,9 @@ def compute_metrics(
         - labels: numpy array of shape (n_samples,) containing ground truth
             labels
     metrics : list[str]
-        List of metrics for evaluation
-    config_name : str, default="mutliclass"
-        Determine configuration for metrics
+        Local metric names: accuracy, f1, precision, and recall.
+    config_name : str or None, default="multiclass"
+        Single-label classification configuration.
     average: str, default="macro"
         The averaging method to use for calculating metrics scores.
         - "macro": Calculate metrics for each label and find their unweighted
@@ -45,23 +50,38 @@ def compute_metrics(
 
     Notes
     -----
-    The function uses the HuggingFace evaluate library to compute metrics
-    scores with macro-averaging by default, which calculates metrics for each
-    label and finds their unweighted mean.
+    Scores are computed locally with scikit-learn. Custom metric modules
+    and Hub identifiers are unsupported.
     """
     logits, labels = eval_pred
     predictions = np.argmax(logits, axis=-1)
 
+    if config_name not in (None, "default", "binary", "multiclass"):
+        raise ValueError(
+            f"Unsupported classification configuration: {config_name}"
+        )
+    labels = np.asarray(labels)
+    if labels.dtype.kind in {"U", "S"}:
+        labels = labels.astype(int)
+
+    scores = {
+        "f1": f1_score,
+        "precision": precision_score,
+        "recall": recall_score,
+    }
     results = {}
     for metric in metrics:
         if metric == "accuracy":
-            m = evaluate.load(metric)
-            result = m.compute(predictions=predictions, references=labels)
-        else:
-            m = evaluate.load(metric, config_name=config_name)
-            result = m.compute(
-                predictions=predictions, references=labels, average=average
+            results[metric] = accuracy_score(labels, predictions)
+        elif metric in scores:
+            results[metric] = scores[metric](
+                labels,
+                predictions,
+                average=None if average == "none" else average,
             )
-        results.update(result)
-
+        else:
+            raise ValueError(
+                f"Unsupported metric {metric!r}. "
+                "Choose accuracy, f1, precision or recall."
+            )
     return results

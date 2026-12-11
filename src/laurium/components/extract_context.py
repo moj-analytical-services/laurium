@@ -173,7 +173,8 @@ class SpacyPipeline:
         -------
         df_context : pandas.DataFrame
             DataFrame containing additional columns 'context' and
-            'matched_word'.  One row per keyword mention.
+            'matched_word'. One row per matched sentence, retaining the source
+            note's metadata even when two sentences have identical text.
         """
         notes = df_chunk.note_text.tolist()
         note_indices, contexts, spans = self.get_keyword_mentions(notes)
@@ -185,10 +186,6 @@ class SpacyPipeline:
         )
         df_context["context"] = contexts
         df_context["matched_word"] = spans
-
-        df_context = df_context.drop_duplicates(
-            ["cluster_id", "context", "matched_word"]
-        ).reset_index(drop=True)
 
         return df_context
 

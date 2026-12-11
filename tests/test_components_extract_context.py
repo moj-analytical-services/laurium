@@ -387,3 +387,23 @@ def test_generate_df_stats(
 
     df_stats = spacy_pipeline.generate_df_stats(chunk, context)
     assert df_stats.equals(expected_output)
+
+
+def test_identical_contexts_keep_source_notes_and_counts(keywords):
+    """Count each matching sentence and keep its original note metadata."""
+    pipeline = extract_context.SpacyPipeline(keywords, context_window_size=1)
+    chunk = pd.DataFrame(
+        {
+            "cluster_id": [1, 1, 2],
+            "note_id": [10, 11, 12],
+            "note_text": ["A child. A child.", "A child.", "No match."],
+        },
+        index=[8, 8, 3],
+    )
+
+    contexts = pipeline.generate_df_context(chunk)
+    assert contexts["note_id"].tolist() == [10, 10, 11]
+    assert contexts["context"].tolist() == ["A child."] * 3
+    stats = pipeline.generate_df_stats(chunk, contexts)
+    counts = stats[["cluster_id", "n_notes", "n_mentions"]]
+    assert counts.values.tolist() == [[1, 2, 3], [2, 1, 0]]

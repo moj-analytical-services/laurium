@@ -35,7 +35,9 @@ class DataConfig:
         Name of the column containing the input text for single-text
         classification.
     label_column : str, default="label"
-        Name of the column containing the labels.
+        Name of the source column containing the training and evaluation
+        targets. The trainer uses this column even if other label columns
+        are present.
     premise_column : str | None, default=None
         For NLI tasks, name of the column containing the premise.
     hypothesis_column : str | None, default=None
@@ -247,6 +249,28 @@ class FineTuner:
             batched=True,
         )
 
+    def _prepare_trainer_labels(self, dataset: Dataset) -> Dataset:
+        """Expose the configured target under the collator's label key."""
+        source = self.data_config.label_column
+        if source not in dataset.column_names:
+            # A pretokenized dataset may already use the trainer's label key.
+            aliases = {"labels", "label_ids"} & set(dataset.column_names)
+            if source == "label" and len(aliases) == 1:
+                return dataset
+            raise ValueError(f"Missing configured label column: {source!r}")
+        if source in self.tokenizer.model_input_names:
+            raise ValueError(
+                f"Label column {source!r} conflicts with a tokenizer input"
+            )
+
+        aliases = {"label", "labels", "label_ids"}
+        conflicts = (aliases & set(dataset.column_names)) - {source}
+        if conflicts:
+            dataset = dataset.remove_columns(sorted(conflicts))
+        if source != "label":
+            dataset = dataset.rename_column(source, "label")
+        return dataset
+
     def create_trainer(
         self,
         train_dataset: Dataset,
@@ -270,6 +294,9 @@ class FineTuner:
         Trainer
             Configured trainer instance ready for training or evaluation.
         """
+        train_dataset = self._prepare_trainer_labels(train_dataset)
+        if eval_dataset is not None:
+            eval_dataset = self._prepare_trainer_labels(eval_dataset)
         if model_init_fn is not None:
             return Trainer(
                 model=None,

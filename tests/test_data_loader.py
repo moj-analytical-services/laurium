@@ -70,7 +70,6 @@ def mocked_db(mocker: MockerFixture, free_text_df: pd.DataFrame) -> None:
     free_text_df : pandas.DataFrame
         The data frame fixture to be queried in the mocked call
     """
-
     # The rows are stable, but Athena need not scan them in the same order.
     source = free_text_df
 

@@ -10,7 +10,9 @@ from laurium.encoder_models.transformers import preprocess
 
 
 @pytest.mark.parametrize("gendered", [True, False])
-def test_context_dataloader_pairs_hypotheses_in_row_order(monkeypatch, gendered):
+def test_context_dataloader_pairs_hypotheses_in_row_order(
+    monkeypatch, gendered
+):
     """Keep repeated clusters in order and preserve the ungendered call."""
     tokenizer = Mock(
         return_value={

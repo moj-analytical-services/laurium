@@ -111,9 +111,7 @@ def test_data_loader(
 @pytest.mark.parametrize(
     "max_chunks,expected", [(None, [4, 1, 3]), (1, [4, 1])]
 )
-def test_stream_query_reads_one_result(
-    mocker, tmp_path, max_chunks, expected
-):
+def test_stream_query_reads_one_result(mocker, tmp_path, max_chunks, expected):
     """One query supplies every requested frame without ORDER BY."""
     path = tmp_path / "query.sql"
     path.write_text("SELECT id FROM {{ table }}", encoding="utf-8")

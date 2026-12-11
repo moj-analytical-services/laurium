@@ -129,7 +129,7 @@ def test_compute_metrics_bad_metric(
     imperfect_multiclass_eval_pred: tuple[np.ndarray, np.ndarray],
 ) -> None:
     """Test compute_metrics with bad metric."""
-    with pytest.raises(FileNotFoundError):
+    with pytest.raises(ValueError, match="Unsupported metric"):
         compute_metrics(
             imperfect_multiclass_eval_pred, ["non_existent_metric"]
         )
@@ -155,3 +155,17 @@ def test_compute_metrics_mismatched_logits() -> None:
     labels = np.array([0, 1, 2])
     with pytest.raises(ValueError):
         compute_metrics((logits, labels), ["accuracy"])
+
+
+@pytest.mark.parametrize("average", [None, "none"])
+def test_per_class_precision_and_recall(
+    imperfect_multiclass_eval_pred, average
+):
+    """Retain per-label values for both spellings of unaveraged scores."""
+    scores = compute_metrics(
+        imperfect_multiclass_eval_pred,
+        ["precision", "recall"],
+        average=average,
+    )
+    assert scores["precision"] == pytest.approx([1, 2 / 3, 1 / 3])
+    assert scores["recall"] == pytest.approx([4 / 5, 2 / 3, 1 / 2])

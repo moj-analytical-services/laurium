@@ -300,7 +300,7 @@ def test_finetune_trainer_without_eval(def_finetuner):
 @pytest.mark.parametrize("search", [True, False])
 @pytest.mark.parametrize("source", ["target", "label", "labels", "label_ids"])
 def test_trainer_uses_configured_label(source, search):
-    """Select the configured target in both splits despite competing aliases."""
+    """Select the configured target in both splits despite other labels."""
     tuner = FineTuner.__new__(FineTuner)
     tuner.data_config = DataConfig(text_column="text", label_column=source)
     tuner.tokenizer = Mock(model_input_names=["input_ids", "attention_mask"])
@@ -337,3 +337,19 @@ def test_trainer_rejects_unavailable_target(source, error):
     dataset = Dataset.from_dict({"input_ids": [[3]], "label": [1]})
     with pytest.raises(ValueError, match=error):
         tuner.create_trainer(dataset, None)
+
+
+@pytest.mark.parametrize("key", ["labels", "label_ids"])
+def test_trainer_accepts_pretokenized_label_alias(key):
+    """Preserve an already-tokenized dataset using a single trainer alias."""
+    tuner = FineTuner.__new__(FineTuner)
+    tuner.data_config = DataConfig(text_column="text")
+    tuner.model = tuner.training_args = tuner.data_collator = None
+    tuner.metrics = []
+    dataset = Dataset.from_dict({"input_ids": [[3]], key: [1]})
+
+    with patch("laurium.encoder_models.transformers.fine_tune.Trainer") as cls:
+        tuner.create_trainer(dataset, dataset)
+
+    for split in ["train_dataset", "eval_dataset"]:
+        assert cls.call_args.kwargs[split][0] == {"input_ids": [3], key: 1}

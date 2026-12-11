@@ -253,6 +253,11 @@ class FineTuner:
         """Expose the configured target under the collator's label key."""
         source = self.data_config.label_column
         if source not in dataset.column_names:
+            # A pretokenized dataset may already use the trainer's label key.
+            if source == "label" and len(
+                {"labels", "label_ids"}.intersection(dataset.column_names)
+            ) == 1:
+                return dataset
             raise ValueError(f"Missing configured label column: {source!r}")
         if source in self.tokenizer.model_input_names:
             raise ValueError(

@@ -102,7 +102,7 @@ def make_dynamic_example_model(
     # 3) Create and return the model
     Model = create_model(  # noqa: N806
         model_name,
-        __config_dict__=config,
+        __config__=config,
         **fields,
     )
 

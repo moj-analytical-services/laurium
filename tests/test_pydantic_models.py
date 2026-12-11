@@ -90,3 +90,19 @@ def test_label_model_validation_fail(sentiment_model, bad_input):
     """Test that model validation fails for invalid input."""
     with pytest.raises(pydantic.ValidationError):
         sentiment_model(**bad_input)
+
+
+def test_dynamic_model_forbids_extra_fields():
+    """Enforce the advertised schema when validating extracted JSON."""
+    model = pydantic_models.make_dynamic_example_model(
+        {"count": int}, {"count": "Item count"}, "Inventory"
+    )
+    assert model.model_validate_json('{"count": 2}').model_dump() == {
+        "count": 2
+    }
+    assert model.model_json_schema()["additionalProperties"] is False
+    with pytest.raises(pydantic.ValidationError) as exc:
+        model.model_validate_json('{"count": 2, "note": "extra"}')
+    assert [(err["loc"], err["type"]) for err in exc.value.errors()] == [
+        (("note",), "extra_forbidden")
+    ]

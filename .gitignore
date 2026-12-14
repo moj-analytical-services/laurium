@@ -165,3 +165,7 @@ cython_debug/
 
 ## adding ruff cache
 .ruff_cache
+
+## marimo sessions and training checkpoints
+__marimo__/
+checkpoints/

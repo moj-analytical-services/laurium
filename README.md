@@ -476,7 +476,7 @@ Supported Bedrock models:
 | | `extract` | Efficient batch processing of text using LLMs |
 | | `pydantic_models` | Dynamic Pydantic models for structured LLM output |
 | **components** | `extract_context` | Extract keyword mentions with configurable context windows |
-| | `evaluate` | Compute evaluation metrics for model predictions |
+| | `scikit-learn` | Compute accuracy, F1, precision and recall locally |
 | | `load` | Load and chunk data from various sources (CSV, SQL, etc.) |
 | **encoder_models** | `nli` | Natural Language Inference models for text analysis |
 | | `fine_tune` | Fine-tune transformer models for custom tasks |

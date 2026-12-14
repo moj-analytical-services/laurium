@@ -28,13 +28,15 @@ A message is a short lower-case event name followed by `key=value` pairs, on
 one line:
 
 ```python
-✓  logger.warning(f"extraction retry failed index={i} attempt={n} err={exc}")
+✓  logger.warning(f"extraction retry failed index={i} attempt={n} err={type(exc).__name__}")
 ✗  logger.warning(f"Attempt {n} failed for text {i}: {exc}. Retrying...")
 ```
 
 - Build the message with an f-string, as set out in
   [CODING_STANDARDS.md](CODING_STANDARDS.md).
-- Use `snake_case` keys and put the exception last as `err={exc}`.
+- Use `snake_case` keys and put the exception last as `err=`. Log the
+  exception type (`err={type(exc).__name__}`); use `err={exc}` only when the
+  exception text can't contain input.
 - Values contain no spaces. Quote or omit anything free-form.
 - Log identifiers, counts, sizes and indexes. Never log input text, model
   output, prompts, API keys or other credentials: the data Laurium processes

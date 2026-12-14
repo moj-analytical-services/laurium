@@ -47,4 +47,4 @@ Use the headings in [.github/templates/review-report.md](../templates/review-rep
 
 # Safety
 
-Read-only shell commands only. `shell` is capable of writes in principle, so never issue commands that modify tracked files, install packages, fetch network content or modify repository state. Human review and CI remain essential.
+Read-only shell commands only. `shell` is capable of writes in principle, so never issue commands that modify tracked files, install packages, fetch network content or modify repository state. Run tools as `uv run --no-sync ...` so `uv` doesn't rewrite `uv.lock` or the environment. Human review and CI remain essential.

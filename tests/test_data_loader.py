@@ -9,7 +9,7 @@ import pandasql
 import pytest
 from pytest_mock.plugin import MockerFixture
 
-from laurium.components.load import data_loader
+from laurium.components.load import data_loader, stream_query
 
 
 @pytest.fixture
@@ -47,7 +47,7 @@ def query_template() -> Generator[Path, None, None]:
     template = """
     SELECT *
     FROM free_text
-
+    ORDER BY name
     LIMIT {{ offset }},{{ chunk_size }}
     """
 
@@ -70,9 +70,13 @@ def mocked_db(mocker: MockerFixture, free_text_df: pd.DataFrame) -> None:
     free_text_df : pandas.DataFrame
         The data frame fixture to be queried in the mocked call
     """
+    # The rows are stable, but Athena need not scan them in the same order.
+    source = free_text_df
 
     def patched_read_sql(query, **kwargs):
-        return pandasql.sqldf(query, {"free_text": free_text_df})
+        nonlocal source
+        source = source.iloc[::-1]
+        return pandasql.sqldf(query, {"free_text": source})
 
     mocker.patch("pydbtools.read_sql_query", side_effect=patched_read_sql)
 
@@ -102,3 +106,28 @@ def test_data_loader(
             expected,
             check_names=False,
         )
+
+
+@pytest.mark.parametrize(
+    "max_chunks,expected", [(None, [4, 1, 3]), (1, [4, 1])]
+)
+def test_stream_query_reads_one_result(mocker, tmp_path, max_chunks, expected):
+    """One query supplies every requested frame without ORDER BY."""
+    path = tmp_path / "query.sql"
+    path.write_text("SELECT id FROM {{ table }}", encoding="utf-8")
+    frames = iter([pd.DataFrame({"id": [4, 1]}), pd.DataFrame({"id": [3]})])
+    read = mocker.patch("pydbtools.read_sql_query", return_value=frames)
+
+    result = list(stream_query(2, path, max_chunks, table="notes"))
+
+    assert pd.concat(result)["id"].tolist() == expected
+    read.assert_called_once_with(
+        "SELECT id FROM notes", ctas_approach=False, chunksize=2
+    )
+
+
+def test_stream_query_zero_chunks_skips_query(mocker, tmp_path):
+    """Requesting no frames must not submit an Athena query."""
+    read = mocker.patch("pydbtools.read_sql_query")
+    assert list(stream_query(2, tmp_path / "query.sql", max_chunks=0)) == []
+    read.assert_not_called()

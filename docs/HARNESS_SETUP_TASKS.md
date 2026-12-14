@@ -42,8 +42,11 @@ Remaining work to make the instructions, agents, skills and docs fit Laurium.
     (`uv sync --extra encoder`) and run `uv run pytest -q`. Without it, the
     encoder tests and `tests/components/test_eval_metrics.py` fail on missing
     `setfit`, `peft`, `torch` and `sklearn`. The coverage gate is 75%.
-15. **Clean up stray files:** `test.py` at the repo root, `checkpoints/`,
-    `__marimo__/` and `prompts/`, if not intended.
+15. **Decide on stray files.** `test.py` (a scratch copy of the README
+    example), `notebooks/prompt_engineering.py` (differs from
+    `notebooks/marimo/prompt_engineering.py`) and `prompts/` (prompt dumps from
+    Nov 2025) are untracked. Delete or commit them. `__marimo__/` and
+    `checkpoints/` are now gitignored.
 16. **Trial run.** Run `planner`, `implementer` and `reviewer` on a small
     change and note which instructions are ignored or contradicted.
 

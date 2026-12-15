@@ -411,6 +411,17 @@ The login system crashed and I lost all my work!  negative        5         IT  
   Billing charged me twice this month, need help  negative        3    Support             yes
 ```
 
+### Extraction Uncertainty
+
+Use `BatchExtractor.process_chunk_with_uncertainty` to repeat an extraction
+and measure how consistently the model returns selected fields. It keeps
+the first run's values and adds per-field scores, comparison counts, and a
+row score. Agreement measures stability, not correctness.
+
+See the [extraction uncertainty guide](
+https://moj-analytical-services.github.io/laurium/extraction-uncertainty/)
+for usage, output columns, and the cost of repeated runs.
+
 ## Notebooks
 
 The [`notebooks/` directory](

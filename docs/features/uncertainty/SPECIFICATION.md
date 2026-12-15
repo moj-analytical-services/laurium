@@ -1,52 +1,42 @@
 # Feature specification
 
-> Draft. This is a proposed, unbuilt feature. Method choice, scope and
-> acceptance criteria need a human decision (see Open questions) before the
-> planner runs.
+Multi-run agreement is available as an opt-in decoder workflow. Labelled
+evaluation and calibration (AC3) are deferred.
 
 ## Problem statement
 
 Laurium's decoder models (`src/laurium/decoder_models/extract.py::BatchExtractor`)
-return structured fields extracted by an LLM, with no indication of how far
-each value can be trusted. Analysts cannot tell which extractions need human
-review, so they either review everything or trust everything. The package
-needs per-field and per-record uncertainty metrics, with evidence that those
-metrics track actual error.
+return structured fields extracted by an LLM. A single extraction does not
+show whether the model produces consistent values across repeated runs.
 
 ## User story
 
 As an analyst using Laurium to extract structured data from free text, I want
-an uncertainty score for each extracted field, so that I can route
-low-confidence records to manual review and report the reliability of the rest.
+an uncertainty score for selected fields and each record, so that I can
+identify unstable extractions for review. Agreement does not show whether an
+extraction is correct.
 
 ## Scope
 
 **In:**
 
-- Research note comparing candidate uncertainty methods for structured
-  extraction, with sources (see Candidate methods).
-- One or more uncertainty metrics computed per field and per record, selected
-  after the research.
-- An evaluation of each metric against labelled data: discrimination (AUROC of
-  uncertainty against field error) and calibration (expected calibration
-  error), plus a review-rate versus accuracy curve.
-- Placement under `src/laurium/decoder_models/` (generation) and
-  `src/laurium/components/eval_metrics.py` (scoring), following
-  `docs/ARCHITECTURE.md`.
+- Exact agreement against the first of a caller-specified number of runs of
+  the same model, prompt and parser.
+- Per-field scores and diagnostics for selected fields, with the highest
+  field score as the row score. First-run values and input row alignment are
+  preserved.
 
 **Out:**
 
-- Fine-tuning or changing models to improve calibration.
-- Encoder models (SetFit, NLI classification).
-- A user interface for review routing.
-- Changes to how provider clients are created beyond what a chosen method
-  strictly needs (`decoder_models/llm.py` stays the only place that creates
-  them).
+- Labelled evaluation, calibration, thresholds and automatic review routing.
+- Multi-model ensembles, semantic matching and other uncertainty methods.
+- Encoder models, provider-specific changes and new dependencies.
 
 ## Candidate methods
 
-Proposed, none built. Evidence strength is from the cited literature, not from
-Laurium data.
+Laurium implements first-run agreement, a variant of multi-run agreement.
+The other candidates are not implemented. Evidence strength is from the
+cited literature, not from Laurium data.
 
 1. Multi-run agreement (self-consistency): run the same extraction n times at
    non-zero temperature, optionally across different models, and score
@@ -82,63 +72,31 @@ Calibration in Large Language Models", NAACL 2024.
 
 ## Acceptance criteria
 
-- AC1: Given an extraction run and its per-field uncertainty method, when
-  scores are computed, then every extracted field has a score in a documented
-  range and every record has an aggregate score.
-- AC2: Given a field where the model fails to return a value, when scores are
-  computed, then the field is flagged as missing and carries the maximum
-  uncertainty, not a silent default.
-- AC3: Given labelled ground truth, when the evaluation runs, then it reports
-  AUROC, expected calibration error and a review-rate versus accuracy table
-  per method.
-- AC4: Given a provider that does not support a method's requirement (for
-  example log-probabilities), when that method is requested, then it raises a
-  clear error before any model call is made.
-- AC5: Given the same inputs and a fixed random seed where the provider
-  supports one, when scores are computed twice, then results are reproducible
-  or the doc states which methods are not.
+- AC1: Each selected field scores between 0 and 1 inclusive; each row scores
+  the maximum of its selected field scores.
+- AC2: A failed first run, an omitted reference field or no usable later
+  comparisons gives the field a score of 1.0 and an explanatory status.
+  An explicit schema-valid null is comparable.
+- AC3 (deferred): Given labelled ground truth, report AUROC, expected
+  calibration error and a review-rate versus accuracy table per method.
+- AC4: Invalid local arguments are rejected before model calls. First-run
+  agreement needs only the existing chat model interface; it does not
+  require a provider capability check.
+- AC5: Fixed parsed outputs produce deterministic scores. Repeated provider
+  samples are not guaranteed to be reproducible.
 
 ## Interfaces and constraints
 
-- Inputs: texts, a prompt and Pydantic schema as used by `BatchExtractor`, and
-  for evaluation a labelled dataframe.
-- Outputs: dataframe columns alongside the extracted fields, one score column
-  per field plus a record-level score. Exact naming to be decided.
-- Dependencies: base install only. No torch, transformers or setfit imports
-  outside the `encoder` extra. Semantic clustering with an NLI model would
-  need that extra, so it is optional or uses an embedding or string-match
-  alternative. See Open questions.
-- Cost: multi-run methods multiply LLM calls by n. The design states the call
-  count and exposes n.
-- Privacy: texts may be sensitive. No new network dependencies and no
-  third-party services beyond the configured LLM provider.
-- Standards: `docs/CODING_STANDARDS.md`, `docs/LOGGING.md`, `docs/TESTING.md`.
+See [Architecture](../../ARCHITECTURE.md#opt-in-decoder-uncertainty) for the
+interface, cost and limitations. The method uses only the configured LLM
+provider and does not log prompts or model outputs.
 
 ## Validation plan
 
-- Unit tests mirroring each new module under `tests/`, using fake LLM chains
-  with scripted outputs (no real provider calls) for AC1, AC2, AC4, AC5.
-- Metric functions tested against hand-computed AUROC, calibration error and
-  review-rate values for AC3.
-- Evidence on real data: run the evaluation on a labelled Laurium dataset and
-  record results in the research note. Unverified until a dataset is chosen.
-- `uv run pytest -q <paths>`, `ruff check` and `ruff format --check` on touched
-  files. The baseline has 21 failures in
-  `tests/components/test_extract_context.py` because the spaCy model is not
-  installed.
+- `tests/decoder_models/test_extract.py` uses scripted model outputs and the
+  real parser to check AC1, AC2, AC4 and AC5 without live provider calls.
+- Evidence against labelled data (AC3) is unverified.
 
 ## Open questions
 
-- Which methods are in the first release? Suggested: multi-run agreement plus
-  verbalised confidence, with log-probabilities as a stretch goal, evaluated
-  head to head.
-- Which providers must be supported (Bedrock, Ollama, Anthropic, OpenAI)? This
-  decides whether log-probabilities are viable.
-- Is a labelled dataset available for calibration and evaluation, and how many
-  records?
-- Is the unit of uncertainty the field, the record, or both? Are fields
-  categorical, free text, or mixed?
-- Is extra cost of n runs acceptable, and what n and models?
-- Is the NLI-based semantic clustering allowed given it needs the `encoder`
-  extra?
-- Is the deliverable a research note only, a library feature, or both?
+- Which approved labelled dataset can support evaluation and calibration?

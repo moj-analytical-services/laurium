@@ -80,6 +80,29 @@ data, and `compute_metrics` evaluates predictions.
 External systems: the LLM providers, AWS Athena through `pydbtools`, and
 Hugging Face for model downloads.
 
+## Opt-in decoder uncertainty
+
+`src/laurium/decoder_models/extract.py::BatchExtractor.process_chunk_with_uncertainty`
+takes a chunk, its text column, `n_runs` (at least two), and a non-empty
+selection of distinct schema fields. It preserves the input index and keeps
+the first run's extracted values. Later runs contribute only to the scores.
+`process_chunk` remains the single-run interface.
+
+For each selected field, `<field>__uncertainty` is one minus the share of
+usable later comparisons that exactly match the first value. List order
+matters. Explicit nulls count; omitted fields (even those with defaults) and
+failed runs do not. `<field>__usable_comparisons` reports the number used.
+`<field>__status` is `ok` for a scored comparison, or `reference_failed`,
+`reference_missing` or `no_usable_comparisons` when uncertainty is set to
+1.0. `failed_runs` counts exhausted logical runs, and `row_uncertainty` is the
+largest selected field score.
+
+Without caching, each input row needs `n_runs` primary model calls plus any
+fallback attempts. Retries do not add votes. This measures stability, not
+calibrated confidence: a model can repeatedly give the wrong answer, and
+deterministic settings, caching and few usable comparisons can inflate
+agreement. Fixed outputs give deterministic scores; provider samples may vary.
+
 ## Operational constraints
 
 - Python 3.13 or later.

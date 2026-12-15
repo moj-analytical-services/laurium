@@ -88,7 +88,7 @@ class NLIModelPL(pl.LightningModule):
 
     def predict_step(
         self,
-        batch: tuple[torch.Tensor, torch.Tensor, torch.Tensor],
+        batch: tuple[torch.Tensor, ...],
         batch_idx: Optional[int] = None,
     ) -> SequenceClassifierOutput:
         """
@@ -97,7 +97,7 @@ class NLIModelPL(pl.LightningModule):
         Parameters
         ----------
         batch : tuple of torch.Tensor
-            Batched data containing input_ids, token_type_ids, attention_mask.
+            Input IDs, optional token type IDs, then the attention mask.
         batch_idx : int, optional
             Index of current batch, defined for pipeline compatibility.
             Defaults to None.
@@ -107,13 +107,18 @@ class NLIModelPL(pl.LightningModule):
         outputs : transformers.modeling_outputs.SequenceClassifierOutput
             Model outputs, which includes the 'logits' key.
         """
-        input_ids, token_type_ids, attention_mask = batch
-
-        outputs = self.model(
-            input_ids=input_ids,
-            token_type_ids=token_type_ids,
-            attention_mask=attention_mask,
-        )
+        if len(batch) == 2:
+            input_ids, attention_mask = batch
+            outputs = self.model(
+                input_ids=input_ids, attention_mask=attention_mask
+            )
+        else:
+            input_ids, token_type_ids, attention_mask = batch
+            outputs = self.model(
+                input_ids=input_ids,
+                token_type_ids=token_type_ids,
+                attention_mask=attention_mask,
+            )
 
         self.predict_outputs.append(outputs)
         return outputs

@@ -120,17 +120,24 @@ python -c "import spacy; nlp = spacy.load('en_core_web_sm'); print('✓ spaCy mo
 If you're contributing to Laurium or running the test suite locally:
 
 ```bash
-# Step 1: Install development dependencies
-uv sync --group dev
+# Step 1: Install development and encoder dependencies
+uv sync --extra encoder --group dev
 
 # Step 2: Manually install the spaCy model (required for tests to pass)
 uv pip install https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
 
 # Step 3: Run tests
-uv run pytest tests
+uv run --extra encoder pytest tests -v
 ```
 
+The encoder extra is needed for tests of the fine-tuning and encoder models.
+
 **Note:** The spaCy model is not included in the dependency groups and must be installed separately even for development work.
+
+Some tests download models from Hugging Face. If a download fails with
+`SSL: CERTIFICATE_VERIFY_FAILED` while using a VPN, try disconnecting from
+the VPN if your organisation permits it, or ask IT about the trusted
+certificates required for your network.
 
 ## LLM Provider Setup
 Laurium works with both local and cloud-based language models:

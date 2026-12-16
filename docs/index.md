@@ -479,6 +479,7 @@ Supported Bedrock models:
 | | `evaluate` | Compute evaluation metrics for model predictions |
 | | `load` | Load and chunk data from various sources (CSV, SQL, etc.) |
 | | `similarity` | Ask the user how similar a field's classes are (nominal, ordinal, tree or other) and build a valid similarity table for uncertainty measures |
+| | `uncertainty` | Kernel language entropy: uncertainty of repeated answers, taking the similarity between classes into account |
 | **encoder_models** | `nli` | Natural Language Inference models for text analysis |
 | | `fine_tune` | Fine-tune transformer models for custom tasks |
 | | `setfit` | SetFit architecture for few-shot classification |

@@ -127,10 +127,11 @@ uv sync --extra encoder --group dev
 uv pip install https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
 
 # Step 3: Run tests
-uv run --extra encoder pytest tests -v
+uv run pytest
 ```
 
 The encoder extra is needed for tests of the fine-tuning and encoder models.
+Add `-v` to see each test as it runs.
 
 **Note:** The spaCy model is not included in the dependency groups and must be installed separately even for development work.
 

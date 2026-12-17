@@ -1,0 +1,53 @@
+id,labeller,skipped,note,labelled_at,sentiment,urgency,department,action_required
+f12,labeller_a,False,,2026-01-05T09:00:00Z,negative,3,Support,yes
+f28,labeller_a,False,,2026-01-05T09:02:00Z,negative,2,Product,no
+f05,labeller_a,True,Not sure about this one.,2026-01-05T09:04:00Z,,,,
+f25,labeller_a,True,Not sure about this one.,2026-01-05T09:06:00Z,,,,
+f24,labeller_a,False,,2026-01-05T09:08:00Z,positive,1,Sales,no
+f03,labeller_a,False,,2026-01-05T09:10:00Z,neutral,3,Product,yes
+f04,labeller_a,False,,2026-01-05T09:12:00Z,negative,3,IT,yes
+f35,labeller_a,False,,2026-01-05T09:14:00Z,positive,1,Sales,no
+f19,labeller_a,False,,2026-01-05T09:16:00Z,negative,5,IT,yes
+f02,labeller_a,False,,2026-01-05T09:18:00Z,positive,2,Product,no
+f23,labeller_a,False,,2026-01-05T09:20:00Z,negative,4,IT,yes
+f31,labeller_a,True,Not sure about this one.,2026-01-05T09:22:00Z,,,,
+f01,labeller_a,False,,2026-01-05T09:24:00Z,negative,5,IT,yes
+f07,labeller_a,True,Not sure about this one.,2026-01-05T09:26:00Z,,,,
+f37,labeller_a,False,,2026-01-05T09:28:00Z,neutral,1,Other,no
+f13,labeller_a,False,,2026-01-05T09:30:00Z,neutral,2,Product,yes
+f15,labeller_a,False,,2026-01-05T09:32:00Z,neutral,3,Sales,yes
+f32,labeller_a,False,,2026-01-05T09:34:00Z,positive,1,IT,yes
+f12,labeller_b,False,,2026-01-05T09:00:00Z,negative,4,Sales,yes
+f28,labeller_b,False,,2026-01-05T09:02:00Z,positive,2,Product,no
+f05,labeller_b,False,,2026-01-05T09:04:00Z,negative,4,IT,yes
+f25,labeller_b,False,,2026-01-05T09:06:00Z,neutral,2,Other,no
+f24,labeller_b,False,,2026-01-05T09:08:00Z,positive,1,Sales,no
+f03,labeller_b,False,,2026-01-05T09:10:00Z,neutral,3,Product,yes
+f04,labeller_b,False,,2026-01-05T09:12:00Z,positive,4,Sales,no
+f35,labeller_b,True,Not sure about this one.,2026-01-05T09:14:00Z,,,,
+f19,labeller_b,False,,2026-01-05T09:16:00Z,negative,5,IT,yes
+f02,labeller_b,False,,2026-01-05T09:18:00Z,positive,2,Product,no
+f21,labeller_b,True,Not sure about this one.,2026-01-05T09:20:00Z,,,,
+f38,labeller_b,False,,2026-01-05T09:22:00Z,neutral,2,Support,yes
+f22,labeller_b,False,,2026-01-05T09:24:00Z,positive,1,IT,no
+f33,labeller_b,False,,2026-01-05T09:26:00Z,neutral,4,Sales,no
+f09,labeller_b,False,,2026-01-05T09:28:00Z,positive,1,Other,no
+f08,labeller_b,False,,2026-01-05T09:30:00Z,neutral,2,IT,yes
+f30,labeller_b,False,,2026-01-05T09:32:00Z,neutral,1,Product,no
+f12,labeller_c,False,,2026-01-05T09:00:00Z,negative,4,Support,yes
+f28,labeller_c,False,,2026-01-05T09:02:00Z,negative,3,Product,no
+f05,labeller_c,False,,2026-01-05T09:04:00Z,positive,4,IT,yes
+f25,labeller_c,False,,2026-01-05T09:06:00Z,neutral,2,Other,no
+f24,labeller_c,False,,2026-01-05T09:08:00Z,positive,2,Sales,yes
+f03,labeller_c,False,,2026-01-05T09:10:00Z,negative,3,IT,no
+f04,labeller_c,False,,2026-01-05T09:12:00Z,positive,3,Other,no
+f35,labeller_c,False,,2026-01-05T09:14:00Z,negative,1,Sales,no
+f19,labeller_c,False,,2026-01-05T09:16:00Z,neutral,4,IT,no
+f02,labeller_c,False,,2026-01-05T09:18:00Z,neutral,2,IT,no
+f27,labeller_c,False,,2026-01-05T09:20:00Z,negative,2,Sales,yes
+f39,labeller_c,False,,2026-01-05T09:22:00Z,negative,2,Other,no
+f36,labeller_c,False,,2026-01-05T09:24:00Z,negative,4,IT,no
+f26,labeller_c,False,,2026-01-05T09:26:00Z,positive,4,Other,no
+f17,labeller_c,False,,2026-01-05T09:28:00Z,negative,1,IT,no
+f40,labeller_c,False,,2026-01-05T09:30:00Z,positive,1,Other,no
+f34,labeller_c,False,,2026-01-05T09:32:00Z,negative,3,Support,no

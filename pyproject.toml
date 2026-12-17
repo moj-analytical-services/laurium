@@ -60,7 +60,14 @@ all = [
     "torch>=2.4.0",
     "transformers>5.10.0,<6",
     "setfit>=1.1.3",
+    "streamlit>=1.40",
 ]
+labelling = [
+    "streamlit>=1.40",
+]
+
+[project.scripts]
+laurium-label = "laurium.labelling.cli:main"
 
 [project.urls]
 homepage = "https://github.com/moj-analytical-services/laurium"

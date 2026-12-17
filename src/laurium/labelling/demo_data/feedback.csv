@@ -1,0 +1,41 @@
+ref,text,channel,sentiment,urgency,department,action_required
+f01,The login system crashed and I lost all my work!,web,negative,5,IT,yes
+f02,Really appreciate the new dark mode feature,app,positive,2,Product,no
+f03,Can we get a mobile app version soon?,web,neutral,3,Product,yes
+f04,"Billing charged me twice this month, need help",phone,negative,3,Support,yes
+f05,I cannot reset my password. The reset email never arrives.,email,negative,4,IT,yes
+f06,Thanks to the support team for sorting out my refund so quickly.,email,positive,1,Support,no
+f07,The app freezes every time I open the reports page.,app,negative,4,IT,yes
+f08,Do you offer a discount for annual plans?,web,neutral,2,Sales,yes
+f09,Everything works fine. No complaints.,web,positive,1,Other,no
+f10,Your website is down and our whole team cannot work.,phone,negative,5,IT,yes
+f11,"The new search is faster, but the filters are harder to find.",app,neutral,2,Product,no
+f12,I was promised a call back yesterday and nobody called.,phone,negative,3,Support,yes
+f13,Please add an option to export data to CSV.,web,neutral,2,Product,yes
+f14,"Great webinar last week, very useful.",email,positive,1,Other,no
+f15,I would like to upgrade to the team plan. Who should I talk to?,email,neutral,2,Sales,yes
+f16,The invoice shows the wrong company address.,email,negative,2,Support,yes
+f17,"Notifications arrive twice on my phone. Annoying, but not a big problem.",app,negative,2,IT,no
+f18,Love it. Best tool we have used this year.,app,positive,1,Other,no
+f19,Someone else can see my account details. Please fix this now.,phone,negative,5,IT,yes
+f20,The price went up again without any warning.,email,negative,3,Sales,no
+f21,Is there a user guide for the new dashboard?,web,neutral,2,Support,yes
+f22,The onboarding videos were clear and helped a lot.,web,positive,1,Product,no
+f23,Data from last month is missing from my reports.,web,negative,4,IT,yes
+f24,Your sales representative was friendly and answered all my questions.,phone,positive,1,Sales,no
+f25,"It is fine, I suppose. It does what it says.",app,neutral,1,Other,no
+f26,The checkout page shows an error when I pay by card.,web,negative,4,IT,yes
+f27,I want to cancel my subscription.,email,neutral,3,Sales,yes
+f28,Dark mode makes the charts hard to read.,app,negative,2,Product,no
+f29,"Support closed my ticket, but the problem is not solved.",email,negative,4,Support,yes
+f30,Could you add more colour themes?,app,neutral,1,Product,no
+f31,"The app is slow on older phones, but the new layout is nice.",app,neutral,2,IT,no
+f32,Your team fixed the sync problem within an hour. Impressive.,email,positive,1,IT,no
+f33,We need 50 more licences before the end of the week.,email,neutral,4,Sales,yes
+f34,I have waited on hold for 40 minutes.,phone,negative,4,Support,yes
+f35,The new pricing page is much clearer.,web,positive,1,Sales,no
+f36,Files that I upload sometimes disappear.,web,negative,4,IT,yes
+f37,Not sure the new update changed anything.,app,neutral,1,Other,no
+f38,Can I change the email address on my account?,web,neutral,2,Support,yes
+f39,The training session was too short to cover everything.,email,negative,2,Other,no
+f40,Brilliant service as always.,phone,positive,1,Other,no

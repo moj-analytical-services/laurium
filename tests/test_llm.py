@@ -139,13 +139,9 @@ def test_individual_retry_logs_do_not_include_exception_text(
     assert extractor._process_batch(["text"]) == [{"label": None}]
     assert extractor.chain.invoke.call_count == 2
     assert extractor.logger.warning.call_args_list[0] == mocker.call(
-        "Attempt %d/%d: %s failed for text %d. Retrying...",
-        1,
-        2,
-        failure,
-        0,
+        f"Attempt 1/2: {failure} failed for text 0. Retrying..."
     )
     extractor.logger.error.assert_called_once_with(
-        "%s failed for text %d after %d attempts.", failure, 0, 2
+        f"{failure} failed for text 0 after 2 attempts."
     )
     assert "sensitive content" not in str(extractor.logger.mock_calls)

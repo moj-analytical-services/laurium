@@ -172,20 +172,14 @@ class BatchExtractor:
                         )
                         if attempt == (self.max_retries - 1):
                             self.logger.error(
-                                "%s failed for text %d after %d attempts.",
-                                failure,
-                                i,
-                                self.max_retries,
+                                f"{failure} failed for text {i} "
+                                f"after {self.max_retries} attempts."
                             )
 
                         else:
                             self.logger.warning(
-                                "Attempt %d/%d: %s failed for text %d. "
-                                "Retrying...",
-                                attempt + 1,
-                                self.max_retries,
-                                failure,
-                                i,
+                                f"Attempt {attempt + 1}/{self.max_retries}: "
+                                f"{failure} failed for text {i}. Retrying..."
                             )
 
         failed_count = sum(

@@ -62,7 +62,9 @@ from __future__ import annotations
 from src.report.generate import _build_unsupported_files
 
 
-def _doc(doc_id: str = "d1", supported: bool = False, ext: str = ".dwf") -> dict:
+def _doc(
+    doc_id: str = "d1", supported: bool = False, ext: str = ".dwf"
+) -> dict:
     """Build a minimal document record with file-type support flags."""
     return {
         "document_id": doc_id,
@@ -72,7 +74,9 @@ def _doc(doc_id: str = "d1", supported: bool = False, ext: str = ".dwf") -> dict
 
 
 def test_supported_doc_excluded():
-    result = _build_unsupported_files([{"name": "HMP Test", "metadata": [_doc(supported=True)]}])
+    result = _build_unsupported_files(
+        [{"name": "HMP Test", "metadata": [_doc(supported=True)]}]
+    )
 
     assert result == {}
 ```

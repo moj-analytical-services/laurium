@@ -11,7 +11,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-14T13:38:14.048872Z"
+exclude-newer = "2026-12-14T15:37:41.708768Z"
 exclude-newer-span = "PT72H"
 
 [manifest]
@@ -1768,7 +1768,7 @@ docs = [
 requires-dist = [
     { name = "altair", marker = "extra == 'all'", specifier = ">=5.5.0" },
     { name = "altair", marker = "extra == 'notebooks'", specifier = ">=5.5.0" },
-    { name = "boto3", specifier = ">=1.34.0" },
+    { name = "boto3", specifier = ">=1.35.2" },
     { name = "certifi", specifier = ">=2026.10.19" },
     { name = "datasets", marker = "extra == 'all'", specifier = ">=3.6.0" },
     { name = "datasets", marker = "extra == 'encoder'", specifier = ">=3.6.0" },

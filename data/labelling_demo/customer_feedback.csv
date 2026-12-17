@@ -1,0 +1,31 @@
+id,channel,text,sentiment,urgency,department,action_required
+fb01,email,The new booking page is brilliant. It took me two minutes to arrange everything.,positive,1,Product,no
+fb02,phone,I've been charged twice for the same order and nobody has replied to my emails. Please sort this out today.,negative,5,Sales,yes
+fb03,web form,Can you tell me whether the app will work on older tablets?,neutral,2,Product,no
+fb04,email,"The password reset link keeps expiring before I can use it, so I'm locked out of my account.",negative,4,IT,yes
+fb05,chat,Your support agent was patient and fixed my problem in one call. Thank you.,positive,1,Support,no
+fb06,web form,The export button does nothing in my browser. I need the report for a meeting tomorrow.,negative,4,IT,yes
+fb07,email,"I'd love a dark mode option, but it's not a big deal.",neutral,1,Product,no
+fb08,phone,My delivery was meant to arrive last week and the tracking page still says 'processing'.,negative,3,Support,yes
+fb09,chat,Is there a discount for charities buying more than ten licences?,neutral,2,Sales,no
+fb10,email,The latest update deleted all my saved drafts. This is the third time something like this has happened.,negative,5,IT,yes
+fb11,web form,Everything works fine. Just letting you know the help page has a broken link at the bottom.,neutral,2,IT,no
+fb12,chat,Quick question: do you post invoices or only email them?,neutral,1,Sales,no
+fb13,email,"The new layout is cleaner, although the search box is harder to find now.",neutral,2,Product,no
+fb14,phone,I was told someone would call me back on Monday. It's now Thursday.,negative,4,Support,yes
+fb15,web form,Thanks for adding the accessibility settings. The larger text makes a real difference for me.,positive,1,Product,no
+fb16,email,Our team can't log in at all since this morning. Nobody can work.,negative,5,IT,yes
+fb17,chat,The renewal price went up a lot without any warning. I'm considering cancelling.,negative,3,Sales,yes
+fb18,web form,"Not sure if this is the right place, but the office car park gate was left open last night.",neutral,2,Other,yes
+fb19,email,"Great training session yesterday, very clear and well paced.",positive,1,Other,no
+fb20,phone,The app crashes every time I try to upload a photo larger than a few megabytes.,negative,3,IT,yes
+fb21,chat,Could you add a way to download my data as a spreadsheet? It would save me a lot of time.,neutral,2,Product,no
+fb22,email,"I received someone else's order confirmation by mistake, including their address.",negative,5,Support,yes
+fb23,web form,Fine overall. Delivery was a day late but the item was in good condition.,neutral,2,Support,no
+fb24,chat,Your sales team answered all my questions and the quote was fair. We'll be signing up.,positive,1,Sales,no
+fb25,email,The monthly newsletter is useful but arrives too often.,neutral,1,Other,no
+fb26,phone,I've asked three times for a refund on a faulty item and keep being passed between teams.,negative,4,Support,yes
+fb27,web form,"Love the product, hate the new pricing page. It's confusing to compare plans.",neutral,2,Sales,no
+fb28,chat,"Two-factor codes are arriving several minutes late, which makes signing in a pain.",negative,3,IT,yes
+fb29,email,Just wanted to say the replacement part arrived quickly and fits perfectly.,positive,1,Support,no
+fb30,web form,Will there be an offline mode in the next release?,neutral,1,Product,no

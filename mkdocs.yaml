@@ -1,6 +1,10 @@
 site_name: Laurium
 repo_url: https://github.com/moj-analytical-services/laurium
 
+exclude_docs: |
+  /ARCHITECTURE.md
+  /SPECIFICATION.md
+
 plugins:
   - mkdocstrings:
       handlers:

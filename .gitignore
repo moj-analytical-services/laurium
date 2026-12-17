@@ -165,3 +165,9 @@ cython_debug/
 
 ## adding ruff cache
 .ruff_cache
+
+## marimo session caches can hold notebook output
+__marimo__/
+
+## default output of scripts/labelling_demo.py
+labelling-demo/

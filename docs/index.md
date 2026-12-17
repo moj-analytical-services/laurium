@@ -113,6 +113,7 @@ python -c "import spacy; nlp = spacy.load('en_core_web_sm'); print('✓ spaCy mo
 | Use Case | Installation Steps |
 |----------|-------------------|
 | **LLM text extraction (most users)** | `uv add laurium` |
+| **Human labelling app** | `uv add laurium[labelling]` |
 | **Advanced features (spaCy + fine-tuning + notebooks)** | 1. `uv add laurium[all]`<br>2. Install spaCy model manually (see Step 2 above) |
 
 #### For Development/Testing
@@ -411,6 +412,141 @@ The login system crashed and I lost all my work!  negative        5         IT  
   Billing charged me twice this month, need help  negative        3    Support             yes
 ```
 
+## Human Labelling
+
+Laurium includes a simple web app for people to label data by hand, using the
+same schema you give the LLM. Human labels can be used to evaluate LLM
+output, or as training data. Install it with the `labelling` extra:
+
+```bash
+uv add "laurium[labelling]"   # or: pip install "laurium[labelling]"
+```
+
+### Try it with demo data
+
+To see how it works before using your own data, create a demo project of 200
+pieces of made-up customer feedback:
+
+```bash
+python -m laurium.labelling.demo --root labelling-demo
+laurium-label --project labelling-demo --labeller carol
+```
+
+The demo splits the feedback between three labellers (`alice`, `bob` and
+`carol`) and fills in labels as if they had done some of the work. Labels on
+shared items sometimes disagree, so there's something for
+`agreement_report()` to measure, and `carol` is part-way through, so there's
+still some labelling left to do in the app. Use `--no-simulate` to start with
+no labels, or `--help` for other options.
+
+### Create a labelling project
+
+A project splits your data between labellers. Set `overlap_fraction` to have a
+share of items labelled by *everyone* (e.g. `0.1` for 10%), so you can measure
+how consistently people label (inter-rater reliability). The rest of the items
+are divided evenly so each is labelled once.
+
+```python
+from typing import Literal
+
+import pandas as pd
+
+from laurium.labelling import LabellingProject
+
+schema = {
+    "sentiment": Literal["positive", "negative", "neutral"],
+    "urgency": Literal[1, 2, 3, 4, 5],
+    "department": Literal["IT", "Support", "Product", "Sales", "Other"],
+    "action_required": Literal["yes", "no"],
+}
+descriptions = {
+    "sentiment": "Customer's emotional tone",
+    "urgency": "How quickly this needs attention (1=low, 5=urgent)",
+    "department": "Which department should handle this",
+    "action_required": "Whether immediate action is needed",
+}
+
+project = LabellingProject.create(
+    root="s3://my-bucket/labelling/feedback",  # or a local directory
+    data=feedback_data,
+    text_column="text",
+    schema=schema,
+    descriptions=descriptions,
+    labellers=["alice", "bob", "carol"],
+    overlap_fraction=0.1,
+    seed=42,
+    instructions="Read each piece of feedback and fill in every field.",
+)
+```
+
+Supported field types are `Literal[...]` (choose one), `bool` (yes/no),
+`list[Literal[...]]` (choose any), `str` (free text), and `int` / `float`
+(numbers). Wrap a type in `Optional[...]` (or `... | None`) to let labellers
+leave it blank. For `list[...]` fields, choosing nothing is always a valid
+answer ("none apply"), so `Optional` makes no difference to them. Use
+`id_column` to identify items by a column rather than the
+DataFrame index, and `display_columns` to show extra context alongside the
+text.
+
+### Label the data
+
+Each labeller opens the app in their browser by running:
+
+```bash
+laurium-label --project s3://my-bucket/labelling/feedback --labeller alice
+```
+
+The app shows one item at a time, with a form generated from the schema.
+Labellers can save, skip (with a comment) and go back to edit earlier
+items, and the app picks up where they left off. Labels are saved
+straight away.
+
+The app runs on the labeller's own machine and only accepts connections from
+it (`localhost`). It isn't designed to be shared over a network: there is no
+login, and anyone who can reach the app can label as that person.
+
+### Keep data secure
+
+Projects are stored as plain files, so access is controlled by your storage
+permissions:
+
+```
+<root>/project.json                  # schema and settings (no data)
+<root>/items.csv                     # all items       - project owner only
+<root>/assignment.csv                # who labels what - project owner only
+<root>/labellers/<name>/items.csv    # only the items assigned to <name>
+<root>/labellers/<name>/labels.csv   # <name>'s labels
+```
+
+Each labeller only needs **read** access to `project.json` and
+**read/write** access to `labellers/<their name>/`. Their folder holds only
+the item IDs, text and `display_columns` assigned to them, so no other
+columns are shared. On S3, grant each labeller's IAM role access to its own
+prefix and nothing else. On a shared filesystem, use group permissions or
+default ACLs on each folder in the same way: new files get your usual
+permissions and saving keeps a file's existing permissions. Projects can't be
+overwritten, so pick a new `root` to start again.
+
+### Combine labels and measure agreement
+
+```python
+project = LabellingProject.load("s3://my-bucket/labelling/feedback")
+
+project.progress()  # items assigned / labelled / skipped per person
+project.agreement_report()  # % agreement, Fleiss' and Cohen's kappa per field
+labels = project.export()  # one row per item; majority vote where shared
+all_labels = project.export(long=True)  # every individual label
+```
+
+`export` keeps the schema's column names. Rename them with `column_map`, e.g.
+`project.export(column_map={"ai_label": "human_label"})`, to compare against
+LLM output. When labellers disagree and there's no majority, the field is left
+empty and `agreed` is `False`; for `list[...]` fields, only options chosen by
+a majority are kept. `n_assigned` and `n_labels` show how many labellers were
+given each item and how many have labelled it, so use
+`labels[labels.n_labels == labels.n_assigned]` to keep only items everyone
+has finished.
+
 ## Notebooks
 
 The [`notebooks/` directory](
@@ -481,6 +617,11 @@ Supported Bedrock models:
 | **encoder_models** | `nli` | Natural Language Inference models for text analysis |
 | | `fine_tune` | Fine-tune transformer models for custom tasks |
 | | `setfit` | SetFit architecture for few-shot classification |
+| **labelling** | `project` | Create human labelling projects, split items between labellers and export labels |
+| | `schema` | Turn Laurium schemas into labelling form fields |
+| | `agreement` | Inter-rater reliability metrics and majority-vote consensus |
+| | `app` | Streamlit app for labelling (`laurium-label`) |
+| | `demo` | Demo project of synthetic customer feedback |
 
 ## Contributing
 

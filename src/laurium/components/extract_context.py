@@ -18,7 +18,14 @@ Import the `SpacyPipeline` class and use it to process your text data.
 from typing import Optional
 
 import pandas as pd
-import spacy
+
+try:
+    import spacy
+except ImportError as e:  # pragma: no cover
+    raise ImportError(
+        "spacy is required for this module. "
+        "Install it with `pip install laurium[all]`."
+    ) from e
 
 from laurium.components.utils import regex_convert_vertical_whitespace
 

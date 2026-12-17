@@ -1,6 +1,12 @@
 """Generate names, IDs, etc. for synthetic data."""
 
-from faker import Faker
+try:
+    from faker import Faker
+except ImportError as e:  # pragma: no cover
+    raise ImportError(
+        "faker is required for this module. "
+        "Install it with `pip install laurium[all]`."
+    ) from e
 
 
 def add_unique_names(input: list[str], num: int) -> list[str]:

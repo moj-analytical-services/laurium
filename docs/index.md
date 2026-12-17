@@ -40,7 +40,8 @@ Laurium comes with two installation options:
 
 ### Standard Installation
 
-For most users who want LLM-based text extraction and analysis:
+For most users who want LLM-based text extraction and analysis (this does not
+install spaCy, Faker, pydbtools, or the encoder/fine-tuning dependencies):
 
 #### From PyPI
 ```bash
@@ -103,8 +104,11 @@ Verify the installation:
 python -c "import spacy; nlp = spacy.load('en_core_web_sm'); print('✓ spaCy model loaded successfully')"
 ```
 
+Importing a module that needs one of these packages without the `all` extra raises an `ImportError` telling you to install it.
+
 **What's included with `laurium[all]`:**
 - Encoder-based models for fine-tuning and training
+- spaCy, Faker and pydbtools (used by `extract_context`, `generate_pii` and `load`)
 - Notebook dependencies (marimo, altair) for interactive notebooks
 - All advanced ML features (excluding spaCy model - see Step 2 above)
 

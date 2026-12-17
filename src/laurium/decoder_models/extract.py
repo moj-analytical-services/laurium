@@ -141,8 +141,11 @@ class BatchExtractor:
             ):
                 return processed_results
 
-        except OutputParserException as e:
-            self.logger.error(f"Batch processing failed completely: {str(e)}")
+        except OutputParserException:
+            self.logger.warning(
+                "Batch parsing failed; retrying all %d texts individually.",
+                len(texts),
+            )
             processed_results = [failure_result] * len(texts)
         except ConnectError as e:
             raise RuntimeError(
@@ -162,17 +165,32 @@ class BatchExtractor:
                             break
 
                     except Exception as e:
+                        failure = (
+                            "Parsing"
+                            if isinstance(e, OutputParserException)
+                            else "Individual processing"
+                        )
                         if attempt == (self.max_retries - 1):
                             self.logger.error(
-                                f"Individual processing failed for text {i} "
-                                f"after {self.max_retries} attempts: {str(e)}"
+                                f"{failure} failed for text {i} "
+                                f"after {self.max_retries} attempts."
                             )
 
                         else:
                             self.logger.warning(
-                                f"Attempt {attempt + 1}/{self.max_retries} "
-                                f"failed for text {i}: {str(e)}. Retrying..."
+                                f"Attempt {attempt + 1}/{self.max_retries}: "
+                                f"{failure} failed for text {i}. Retrying..."
                             )
+
+        failed_count = sum(
+            result is failure_result for result in processed_results
+        )
+        if failed_count:
+            self.logger.warning(
+                "%d of %d texts could not be extracted after retries.",
+                failed_count,
+                len(texts),
+            )
 
         return processed_results
 

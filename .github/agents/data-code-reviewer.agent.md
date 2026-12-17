@@ -1,7 +1,6 @@
 ---
 name: data-code-reviewer
 description: Independent skeptical reviewer for Python, SQL, pipelines and data analyses. Finds correctness problems and weak evidence without modifying code.
-tools: ["read", "search", "execute"]
 disable-model-invocation: true
 ---
 

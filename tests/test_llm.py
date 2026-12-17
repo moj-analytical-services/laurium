@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 import requests
+from langchain_core.exceptions import OutputParserException
 
 from laurium.decoder_models.extract import BatchExtractor
 from laurium.decoder_models.llm import create_llm
@@ -107,3 +108,44 @@ def test_batch_extraction_failure_summary(mocker, second_retry_succeeds):
         extractor.logger.warning.assert_called_once_with(
             "%d of %d texts could not be extracted after retries.", 1, 2
         )
+
+
+@pytest.mark.parametrize(
+    "error_type, failure",
+    [
+        (OutputParserException, "Parsing"),
+        (ValueError, "Individual processing"),
+    ],
+)
+def test_individual_retry_logs_do_not_include_exception_text(
+    mocker, error_type, failure
+):
+    """Keep model output and other exception details out of retry logs."""
+    mocker.patch.object(BatchExtractor, "__init__", return_value=None)
+    extractor = BatchExtractor(
+        llm=mocker.Mock(),
+        prompt=mocker.Mock(),
+        parser=mocker.Mock(),
+    )
+    extractor.parser = mocker.Mock()
+    extractor.parser.pydantic_object.model_fields = {"label": None}
+    extractor.chain = mocker.Mock()
+    extractor.logger = mocker.Mock()
+    extractor.max_concurrency = 5
+    extractor.max_retries = 2
+    extractor.chain.batch.return_value = [None]
+    extractor.chain.invoke.side_effect = error_type("sensitive content")
+
+    assert extractor._process_batch(["text"]) == [{"label": None}]
+    assert extractor.chain.invoke.call_count == 2
+    assert extractor.logger.warning.call_args_list[0] == mocker.call(
+        "Attempt %d/%d: %s failed for text %d. Retrying...",
+        1,
+        2,
+        failure,
+        0,
+    )
+    extractor.logger.error.assert_called_once_with(
+        "%s failed for text %d after %d attempts.", failure, 0, 2
+    )
+    assert "sensitive content" not in str(extractor.logger.mock_calls)

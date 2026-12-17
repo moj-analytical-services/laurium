@@ -165,16 +165,27 @@ class BatchExtractor:
                             break
 
                     except Exception as e:
+                        failure = (
+                            "Parsing"
+                            if isinstance(e, OutputParserException)
+                            else "Individual processing"
+                        )
                         if attempt == (self.max_retries - 1):
                             self.logger.error(
-                                f"Individual processing failed for text {i} "
-                                f"after {self.max_retries} attempts: {str(e)}"
+                                "%s failed for text %d after %d attempts.",
+                                failure,
+                                i,
+                                self.max_retries,
                             )
 
                         else:
                             self.logger.warning(
-                                f"Attempt {attempt + 1}/{self.max_retries} "
-                                f"failed for text {i}: {str(e)}. Retrying..."
+                                "Attempt %d/%d: %s failed for text %d. "
+                                "Retrying...",
+                                attempt + 1,
+                                self.max_retries,
+                                failure,
+                                i,
                             )
 
         failed_count = sum(

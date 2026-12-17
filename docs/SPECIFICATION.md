@@ -1,8 +1,11 @@
 # Feature specification: human labelling interface
 
-> **Status: built.** The package is `src/laurium/labelling/`. AC1–AC30 are
-> covered by unit tests. AC31–AC33 have been checked on one machine with a
-> local labelling location, but not yet in Analytical Platform workspaces.
+> **Status: built.** The package is `src/laurium/labelling/`. Unit tests
+> cover the logic behind AC1–AC30. The parts that live only in the app
+> (showing saved labels in AC16, and the name handling and "not in the
+> allocation" message in AC20–AC22) and AC31–AC33 have been checked by hand
+> on one machine with a local labelling location, but not yet in Analytical
+> Platform workspaces.
 
 ## Problem statement
 
@@ -104,9 +107,9 @@ output, and a measure of how well labellers agree.
   `ValueError` explains the problem.
 - AC12: Given no ID column name, when rows are allocated, then each row's ID
   is its position in the input.
-- AC13: Given a location that already holds a job, when a job is set up
-  there, then a `ValueError` is raised rather than the job being
-  overwritten.
+- AC13: Given a location that already holds a job or saved labels, when a
+  job is set up there, then a `ValueError` is raised rather than the job
+  being overwritten or old labels being attached to the new job.
 
 ### Saving labels
 
@@ -192,9 +195,10 @@ output, and a measure of how well labellers agree.
   JSON record per saved label, at
   `labels/<labeller>/<UTC time>-<random id>.json`. Plain S3 can't append to
   a file, so each save writes a new object with a unique name. S3 writes
-  use `If-None-Match`, so an existing object is never overwritten. S3 access
-  uses `boto3`, which is already a dependency, and the standard AWS
-  credential chain.
+  use `If-None-Match`, and local writes link a complete temporary file into
+  place, so an existing object is never overwritten and a reader never sees
+  a half-written record. S3 access uses `boto3`, which is already a
+  dependency, and the standard AWS credential chain.
 - **Running the app:** `python -m laurium.labelling LOCATION` serves the
   app with `marimo run` on `127.0.0.1:8081`, and `--port` and `--host`
   change that. The Analytical Platform's JupyterLab guidance says a
@@ -229,8 +233,8 @@ uses AWS.
 | AC1–AC4 | Unit tests, using both README schemas |
 | AC5–AC7 | Unit tests writing under `tmp_path` |
 | AC8–AC13 | Unit tests over several labeller counts and seeds |
-| AC14–AC19 | Unit tests under `tmp_path` and with a mocked S3 client |
-| AC20–AC22 | Unit tests with the platform lookup mocked |
+| AC14–AC19 | Unit tests under `tmp_path` and with a mocked S3 client; the app showing saved labels (AC16) by hand |
+| AC20–AC22 | Unit tests with the platform lookup mocked; the app's name handling by hand |
 | AC23–AC25 | Unit tests comparing with the README tables |
 | AC26–AC30 | Unit tests against published worked examples |
 | AC31–AC33 | Manual run in two Analytical Platform workspaces sharing one S3 prefix, with screenshots |

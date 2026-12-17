@@ -372,6 +372,48 @@ def test_read_labels_with_invalid_record_raises(storage, make_job, content):
         read_labels(storage, job)
 
 
+@pytest.mark.parametrize(
+    "stray_key",
+    ["labels/.DS_Store", "labels/ann/.tmp-x", "labels/a.json"],
+)
+def test_read_labels_skips_keys_that_are_not_records(
+    storage, make_job, labelled_values, stray_key, caplog
+):
+    """Hidden or stray files don't stop reading."""
+    job = make_job(storage)
+    _save(storage, job, job.allocation.shared[0], labelled_values)
+    storage.write_new(stray_key, b"")
+
+    with caplog.at_level("WARNING"):
+        records = read_labels(storage, job)
+
+    assert len(records) == 1
+    assert "label keys skipped count=1" in caplog.text
+
+
+def test_read_labels_skips_s3_folder_marker(
+    fake_s3, make_job, labelled_values
+):
+    """An empty folder object made in the S3 console doesn't stop reading."""
+    storage = open_storage("s3://bucket/jobs/reviews", s3_client=fake_s3)
+    job = make_job(storage)
+    _save(storage, job, job.allocation.shared[0], labelled_values)
+    storage.write_new("labels/ann/", b"")
+
+    assert len(read_labels(storage, job, "ann")) == 1
+
+
+def test_create_job_where_labels_exist_raises(storage, schema):
+    """A new job isn't set up over labels left from an earlier job."""
+    storage.write_new("labels/ann/old.json", b"{}")
+    data = pd.DataFrame({"text": ["a"]})
+
+    with pytest.raises(ValueError, match="already holds labels"):
+        create_job(storage, data, "text", schema, {}, ["ann"], 0.0, 1)
+
+    assert not storage.exists(JOB_KEY)
+
+
 def test_read_labels_with_record_in_wrong_folder_raises(
     storage, make_job, labelled_values
 ):

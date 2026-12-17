@@ -14,6 +14,7 @@ def _():
     import html
     import logging
 
+    import botocore.exceptions as boto_errors
     import marimo as mo
 
     from laurium.labelling import store
@@ -21,7 +22,15 @@ def _():
     from laurium.labelling.storage import open_storage
 
     logger = logging.getLogger("laurium.labelling.app")
-    return html, logger, mo, open_storage, platform_username, store
+    return (
+        boto_errors,
+        html,
+        logger,
+        mo,
+        open_storage,
+        platform_username,
+        store,
+    )
 
 
 @app.cell
@@ -148,6 +157,7 @@ def _(get_latest, get_row, job, labeller, make_input, mo):
 
 @app.cell
 def _(
+    boto_errors,
     get_latest,
     get_row,
     identity_source,
@@ -182,6 +192,18 @@ def _(
             except ValueError as exc:
                 logger.warning(f"label not saved row_id={row_id} err={exc}")
                 set_message(str(exc))
+                return count
+            except (
+                boto_errors.BotoCoreError,
+                boto_errors.ClientError,
+                OSError,
+            ) as exc:
+                error = type(exc).__name__
+                logger.warning(f"label not saved row_id={row_id} err={error}")
+                set_message(
+                    "This label wasn't saved because the labelling location "
+                    "couldn't be reached. Check your access and try again."
+                )
                 return count
             latest = {**get_latest(), (labeller, row_id): record}
             set_latest(latest)

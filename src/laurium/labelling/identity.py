@@ -8,7 +8,6 @@ from typing import Any
 
 import boto3
 from botocore.config import Config
-from botocore.exceptions import BotoCoreError, ClientError
 
 logger = logging.getLogger(__name__)
 
@@ -37,15 +36,16 @@ def platform_username(sts_client: Any = None) -> str | None:
         Analytical Platform user role. The app then asks the labeller to
         type their name.
     """
+    # The app must start whatever goes wrong, so any failure falls back to a
+    # typed name.
     try:
         client = sts_client or boto3.client("sts", config=_STS_CONFIG)
-        arn = client.get_caller_identity()["Arn"]
-    except (BotoCoreError, ClientError) as exc:
+        match = _ROLE_PATTERN.search(client.get_caller_identity()["Arn"])
+    except Exception as exc:
         logger.warning(
             f"platform username lookup failed err={type(exc).__name__}"
         )
         return None
-    match = _ROLE_PATTERN.search(arn)
     if match is None:
         logger.warning("platform username not found in the AWS identity")
         return None

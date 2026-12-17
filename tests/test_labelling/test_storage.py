@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
+import boto3
 import pytest
 from botocore.exceptions import ClientError
+from botocore.stub import Stubber
 
 from laurium.labelling.storage import LocalStorage, S3Storage, open_storage
 
@@ -25,6 +27,36 @@ def test_writing_existing_key_raises_and_keeps_contents(storage):
         storage.write_new("job.json", b"second")
 
     assert storage.read("job.json") == b"first"
+
+
+def test_local_writes_leave_no_temporary_files(tmp_path):
+    """Local writes, including refused ones, leave only the written keys."""
+    storage = LocalStorage(tmp_path)
+    storage.write_new("labels/ann/one.json", b"{}")
+    with pytest.raises(FileExistsError):
+        storage.write_new("labels/ann/one.json", b"{}")
+
+    assert storage.list("") == ["labels/ann/one.json"]
+
+
+def test_s3_conditional_write_matches_the_s3_api():
+    """The S3 write passes parameters the installed botocore accepts."""
+    client = boto3.client(
+        "s3",
+        region_name="eu-west-2",
+        aws_access_key_id="test",
+        aws_secret_access_key="test",
+    )
+    expected = {
+        "Bucket": "bucket",
+        "Key": "jobs/one/job.json",
+        "Body": b"{}",
+        "IfNoneMatch": "*",
+    }
+    with Stubber(client) as stubber:
+        stubber.add_response("put_object", {}, expected)
+        S3Storage("bucket", "jobs/one", client).write_new("job.json", b"{}")
+        stubber.assert_no_pending_responses()
 
 
 def test_exists_reports_written_keys_only(storage):

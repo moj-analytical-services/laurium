@@ -75,3 +75,11 @@ def test_denied_lookup_gives_none(client_error):
     client.get_caller_identity.side_effect = client_error("AccessDenied")
 
     assert platform_username(client) is None
+
+
+def test_unexpected_response_gives_none():
+    """A response without an ARN gives no username rather than an error."""
+    client = MagicMock()
+    client.get_caller_identity.return_value = {}
+
+    assert platform_username(client) is None

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import logging
+import os
+import tempfile
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -49,11 +51,21 @@ class LocalStorage:
         return (self.root / key).read_bytes()
 
     def write_new(self, key: str, data: bytes) -> None:
-        """Create ``key``; raise `FileExistsError` if it already exists."""
+        """Create ``key``; raise `FileExistsError` if it already exists.
+
+        The data is written to a hidden temporary file first and then
+        linked into place, so readers never see a partly written file.
+        """
         path = self.root / key
         path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("xb") as file:
+        with tempfile.NamedTemporaryFile(
+            dir=path.parent, prefix=".tmp-", delete=False
+        ) as file:
             file.write(data)
+        try:
+            os.link(file.name, path)
+        finally:
+            os.unlink(file.name)
 
     def exists(self, key: str) -> bool:
         """Return whether ``key`` exists."""

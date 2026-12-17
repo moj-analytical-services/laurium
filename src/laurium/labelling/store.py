@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import uuid
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -28,6 +29,8 @@ logger = logging.getLogger(__name__)
 JOB_KEY = "job.json"
 LABELS_PREFIX = "labels/"
 FORMAT_VERSION = 1
+# labels/<labeller>/<name>.json, ignoring hidden files and folder markers.
+_RECORD_KEY = re.compile(rf"{LABELS_PREFIX}[^/]+/[^/.][^/]*\.json")
 
 Status = Literal["labelled", "skipped", "unsure"]
 IdentitySource = Literal["platform", "typed"]
@@ -136,11 +139,13 @@ def create_job(
     Raises
     ------
     ValueError
-        If the location already holds a job, a column is missing, or the
-        schema, rows or labellers aren't valid.
+        If the location already holds a job or labels, a column is missing,
+        or the schema, rows or labellers aren't valid.
     """
     if storage.exists(JOB_KEY):
         raise ValueError("the labelling location already holds a job")
+    if storage.list(LABELS_PREFIX):
+        raise ValueError("the labelling location already holds labels")
     fields = tuple(load_fields(schema, descriptions))
     row_ids, texts = _row_ids_and_texts(data, text_column, id_column)
     allocation = allocate_rows(row_ids, labellers, overlap_fraction, seed)
@@ -267,7 +272,8 @@ def read_labels(
     -------
     list[LabelRecord]
         Every record, including ones replaced by later edits, with values
-        converted to the fields' types.
+        converted to the fields' types. Keys that aren't shaped like a
+        record, such as folder markers or hidden files, are skipped.
 
     Raises
     ------
@@ -280,9 +286,15 @@ def read_labels(
         if name is None:
             raise ValueError("the labeller isn't part of this job")
         prefix = _labeller_prefix(name)
+    keys = storage.list(prefix)
+    record_keys = [key for key in keys if _RECORD_KEY.fullmatch(key)]
+    if len(record_keys) < len(keys):
+        logger.warning(
+            f"label keys skipped count={len(keys) - len(record_keys)}"
+        )
     keyed = [
         (key, _parse_record(key, storage.read(key), job))
-        for key in storage.list(prefix)
+        for key in record_keys
     ]
     keyed.sort(key=lambda item: (item[1].saved_at, item[0]))
     logger.info(f"labels read records={len(keyed)}")

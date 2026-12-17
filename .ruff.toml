@@ -1,4 +1,5 @@
 line-length = 79
+extend-exclude = [".specify"]  # Spec Kit tooling, managed upstream
 
 [lint]
 select = ["B", "D", "E", "F", "I", "N"]

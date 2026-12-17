@@ -1,10 +1,12 @@
 """Test LLM functions."""
 
 import os
+from types import SimpleNamespace
 
 import pytest
 import requests
 
+from laurium.decoder_models.extract import BatchExtractor
 from laurium.decoder_models.llm import create_llm
 
 
@@ -71,3 +73,37 @@ def test_create_llm(args):
     ai_msg = llm.invoke(messages)
     assert isinstance(ai_msg.content, str)
     assert ai_msg.content != ""
+
+
+@pytest.mark.parametrize("second_retry_succeeds", [True, False])
+def test_batch_extraction_failure_summary(mocker, second_retry_succeeds):
+    """Only extractions still failing after retries should be counted."""
+    mocker.patch.object(BatchExtractor, "__init__", return_value=None)
+    extractor = BatchExtractor(
+        llm=mocker.Mock(),
+        prompt=mocker.Mock(),
+        parser=mocker.Mock(),
+    )
+    extractor.parser = mocker.Mock()
+    extractor.parser.pydantic_object.model_fields = {"label": None}
+    extractor.chain = mocker.Mock()
+    extractor.logger = mocker.Mock()
+    extractor.max_concurrency = 5
+    extractor.max_retries = 1
+    extractor.chain.batch.return_value = [SimpleNamespace(label=None), None]
+    extractor.chain.invoke.return_value = (
+        SimpleNamespace(label="success") if second_retry_succeeds else None
+    )
+
+    results = extractor._process_batch(["first", "second"])
+
+    assert results == [
+        {"label": None},
+        {"label": "success" if second_retry_succeeds else None},
+    ]
+    if second_retry_succeeds:
+        extractor.logger.warning.assert_not_called()
+    else:
+        extractor.logger.warning.assert_called_once_with(
+            "%d of %d texts could not be extracted after retries.", 1, 2
+        )

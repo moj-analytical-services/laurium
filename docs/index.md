@@ -106,6 +106,7 @@ python -c "import spacy; nlp = spacy.load('en_core_web_sm'); print('✓ spaCy mo
 **What's included with `laurium[all]`:**
 - Encoder-based models for fine-tuning and training
 - Notebook dependencies (marimo, altair) for interactive notebooks
+- The human labelling app (Streamlit)
 - All advanced ML features (excluding spaCy model - see Step 2 above)
 
 #### Installation Quick Reference
@@ -114,6 +115,7 @@ python -c "import spacy; nlp = spacy.load('en_core_web_sm'); print('✓ spaCy mo
 |----------|-------------------|
 | **LLM text extraction (most users)** | `uv add laurium` |
 | **Advanced features (spaCy + fine-tuning + notebooks)** | 1. `uv add laurium[all]`<br>2. Install spaCy model manually (see Step 2 above) |
+| **Human labelling app** | `uv add "laurium[labelling]"` |
 
 #### For Development/Testing
 
@@ -411,6 +413,199 @@ The login system crashed and I lost all my work!  negative        5         IT  
   Billing charged me twice this month, need help  negative        3    Support             yes
 ```
 
+## Human labelling
+
+Laurium includes a small web app for labelling texts by hand. It uses the
+same `schema` and `descriptions` as LLM extraction. Human labels can then be
+compared with LLM labels, or used to check how much people agree with each
+other.
+
+Install the labelling tools with the `labelling` extra:
+
+```bash
+uv add "laurium[labelling]"
+```
+
+The labelling form supports these field types: `Literal[...]`, `bool`, `str`,
+`int` and `float`. Each labeller can also choose "Unsure / skip" and add a
+note.
+
+### Try the demo
+
+To try the app with made-up data, run:
+
+```bash
+laurium-label --demo
+```
+
+This creates a demo project in `./laurium-labelling-demo` (the first time
+only) and opens the app as `demo_user`. The demo has 40 short customer
+feedback texts. Three simulated labellers (`labeller_a`, `labeller_b` and
+`labeller_c`) have already labelled their texts, so you can also try
+combining labels and measuring agreement before you label anything. To
+open the app as one of them, run:
+
+```bash
+laurium-label --demo --labeller labeller_a
+```
+
+The app prints a local address, for example `http://localhost:8501`. Open
+it in your browser.
+
+In Python, use `laurium.labelling.demo.create_demo_project` to make the same
+project, and `laurium.labelling.demo.load_demo_data` to load the texts with
+their reference labels. The [`examples/labelling/` folder](
+https://github.com/moj-analytical-services/laurium/tree/main/examples/labelling)
+has the same data as CSV files, and the [human labelling notebook](
+#human-labelling-notebook) shows the full flow.
+
+### 1. Create a labelling project
+
+The project owner creates a project folder. This can be a local folder or an
+Amazon S3 path. Laurium shares out the texts between the labellers.
+
+```python
+from typing import Literal
+
+import pandas as pd
+
+from laurium.labelling.storage import create_labelling_project
+
+data = pd.DataFrame(
+    {
+        "ref": ["f1", "f2", "f3", "f4"],
+        "text": [
+            "The login system crashed and I lost all my work!",
+            "Really appreciate the new dark mode feature",
+            "Can we get a mobile app version soon?",
+            "Billing charged me twice this month, need help",
+        ],
+        "channel": ["web", "app", "web", "phone"],
+    }
+)
+
+schema = {
+    "sentiment": Literal["positive", "negative", "neutral"],
+    "urgency": Literal[1, 2, 3, 4, 5],
+    "department": Literal["IT", "Support", "Product", "Sales", "Other"],
+    "action_required": Literal["yes", "no"],
+}
+descriptions = {
+    "sentiment": "Customer's emotional tone",
+    "urgency": "How quickly this needs attention (1=low, 5=urgent)",
+    "department": "Which department should handle this",
+    "action_required": "Whether immediate action is needed",
+}
+
+create_labelling_project(
+    data=data,
+    schema=schema,
+    descriptions=descriptions,
+    labellers=["username-one", "username-two"],
+    project_path="s3://my-bucket/labelling/feedback/",
+    text_column="text",
+    id_column="ref",
+    context_columns=["channel"],
+    overlap_fraction=0.5,
+    seed=0,
+)
+```
+
+- `labellers` are Analytical Platform usernames.
+- `overlap_fraction=0.5` means that half of the texts are assigned to
+  *every* labeller. You can use these texts to measure agreement between
+  labellers. The number of shared texts is rounded to the nearest whole
+  number, so with only a few texts a small fraction can give no shared
+  texts. The other texts are shared out at random, so each labeller gets
+  about the same number. The `seed` makes this repeatable.
+- Integer ids must fit in a 64-bit signed integer. Use strings for larger
+  ids.
+- `context_columns` are shown to the labeller next to the text, but are not
+  labelled.
+- Laurium will not overwrite an existing project.
+
+The project folder has this layout:
+
+```
+config.json                     # schema and project settings
+assignments/<labeller>.parquet  # the texts for each labeller
+labels/<labeller>.parquet       # the labels saved by each labeller
+```
+
+Each label file starts empty. So a labeller only needs permission to read
+the config and their own assignment, and to read and write their own label
+file. They do not need permission to list the folder.
+
+Field names must not be `id`, `labeller`, `skipped`, `note`, `labelled_at`
+or `n_labels`, because Laurium uses these names for its own columns.
+
+### 2. Label the texts
+
+Each labeller runs the app in their own Analytical Platform environment:
+
+```bash
+laurium-label s3://my-bucket/labelling/feedback/
+```
+
+The app finds the labeller from their AWS identity. On the Analytical
+Platform this is the role `alpha_user_<username>`. A labeller can only open
+the texts assigned to their username. The app saves after each label, so a
+labeller can stop and continue later. They can also go back and change
+earlier labels.
+
+**Who can open the app.** The app labels as the person who started it. So
+by default it only accepts connections from the same computer
+(`--server.address 127.0.0.1`), and it does not try to open a browser
+(`--server.headless true`). Do not change `--server.address` unless you
+are sure that only you can reach the app.
+
+**Access to data.** Laurium does not control who can read the project
+folder. Access is controlled by the S3 bucket permissions. Only give access
+to people who are allowed to see the texts. Laurium does not write texts or
+labels to logs.
+
+**Local projects.** For a project in a local folder, you can give the
+labeller name by hand. Put `--labeller` before the project path:
+
+```bash
+laurium-label --labeller username-one ./my-local-project
+```
+
+This is not allowed for a project in S3. There, the labeller always comes
+from the AWS identity.
+
+### 3. Combine labels and measure agreement
+
+```python
+from laurium.labelling.results import (
+    agreement_report,
+    combine_labels,
+    load_labels,
+)
+from laurium.labelling.storage import load_config
+
+project = "s3://my-bucket/labelling/feedback/"
+config = load_config(project)
+
+labels = load_labels(project)  # one row per text and labeller
+combined = combine_labels(labels, config.fields)  # one row per text
+agreement = agreement_report(project)
+```
+
+- `combine_labels` uses a majority vote for each field. If two values are
+  equally common, the result is a missing value. Skipped labels are not used.
+  The `n_labels` column gives the number of labellers who did not skip.
+- `agreement_report` gives, for each field and each pair of labellers, the
+  number of shared texts, the percent agreement, and Cohen's kappa. Cohen's
+  kappa measures agreement after allowing for agreement by chance. It is only
+  given for `Literal` and `bool` fields.
+
+To join the combined labels to the original texts, merge on the id column:
+
+```python
+result = data.merge(combined, left_on="ref", right_on="id")
+```
+
 ## Notebooks
 
 The [`notebooks/` directory](
@@ -457,6 +652,15 @@ illustrates a couple of different ways of fine-tuning transformer models using
 Laurium's encoder-only methods. This notebook is best run in marimo's edit
 mode, allowing the user to view both the code and the output at the same time.
 
+### Human labelling notebook
+
+The [human labelling notebook](
+https://github.com/moj-analytical-services/laurium/blob/main/notebooks/marimo/human_labelling.py)
+uses the made-up demo data to show the human labelling tools. It creates a
+demo project, combines the simulated labels, measures agreement between
+labellers, and compares the combined labels with reference labels. It does
+not need AWS or an LLM.
+
 ## Supported Models
 
 ### Ollama (Local)
@@ -481,6 +685,10 @@ Supported Bedrock models:
 | **encoder_models** | `nli` | Natural Language Inference models for text analysis |
 | | `fine_tune` | Fine-tune transformer models for custom tasks |
 | | `setfit` | SetFit architecture for few-shot classification |
+| **labelling** | `storage` | Create labelling projects and read or write labels (local or S3) |
+| | `results` | Combine human labels and measure agreement between labellers |
+| | `app` | Web app for labelling texts by hand (`laurium-label`) |
+| | `demo` | Made-up demo texts and a demo project with simulated labels |
 
 ## Contributing
 

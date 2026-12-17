@@ -49,6 +49,9 @@ notebooks = [
     "altair>=5.5.0",
     "marimo>=0.14.11",
 ]
+labelling = [
+    "marimo>=0.14.11",
+]
 all = [
     "altair>=5.5.0",
     "datasets>=3.6.0",

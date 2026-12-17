@@ -113,6 +113,7 @@ python -c "import spacy; nlp = spacy.load('en_core_web_sm'); print('✓ spaCy mo
 | Use Case | Installation Steps |
 |----------|-------------------|
 | **LLM text extraction (most users)** | `uv add laurium` |
+| **Human labelling app** | `uv add 'laurium[labelling]'` |
 | **Advanced features (spaCy + fine-tuning + notebooks)** | 1. `uv add laurium[all]`<br>2. Install spaCy model manually (see Step 2 above) |
 
 #### For Development/Testing
@@ -411,6 +412,135 @@ The login system crashed and I lost all my work!  negative        5         IT  
   Billing charged me twice this month, need help  negative        3    Support             yes
 ```
 
+## Human labelling
+
+Laurium includes a simple app for people to label your data by hand, using
+the same Schema you give the LLM. Use the labels to check the LLM's output or
+to train encoder models. Install it with the `labelling` extra:
+
+```bash
+uv add 'laurium[labelling]'
+```
+
+First, split the Records between your Labellers. Every Labeller labels a
+shared Overlap Subset so you can measure how well they agree. The project
+location can be a local directory or an `s3://` prefix.
+
+```python
+from typing import Literal
+
+from laurium.labelling import create_assignments
+
+schema = {
+    "sentiment": Literal["positive", "negative", "neutral"],
+    "action_required": bool,
+}
+descriptions = {
+    "sentiment": "Overall sentiment of the feedback",
+    "action_required": "Whether the feedback needs a follow-up",
+}
+
+data = create_assignments(
+    df,
+    schema,
+    descriptions,
+    labellers=["alice", "bob"],
+    location="s3://my-bucket/feedback-labelling",
+    text_column="text",
+    id_column="feedback_id",  # optional: random IDs are generated if omitted
+    context_columns=["product"],  # optional: extra columns to show
+    guidelines="Label **negative** if any complaint is made.",  # optional
+    overlap=0.2,  # 20% of Records are labelled by everyone
+    seed=42,
+)
+```
+
+Each Labeller then opens their own Assignment in the browser. Responses are
+saved as they go, so Labellers can stop, resume and change earlier
+Responses. A Record can be skipped, with an optional reason, if it can't be
+labelled.
+
+```python
+from laurium.labelling import launch
+
+launch("s3://my-bucket/feedback-labelling", "alice")
+```
+
+The app doesn't show the LLM's predictions, so labels aren't biased by them;
+don't add predictions to `context_columns`. At any point, combine the labels
+done so far:
+
+```python
+from laurium.labelling import merge_assignments
+
+merged = merge_assignments("s3://my-bucket/feedback-labelling")
+merged.progress  # labelled, skipped and remaining Records per Labeller
+merged.labels  # one row per Labeller per Record
+merged.agreement()  # kappa and raw agreement per Field on the Overlap Subset
+merged.to_wide(on_overlap="exclude")  # one row per Record, ready to join to df
+```
+
+Supported Field types are `Literal[...]`, `bool`, `str`, `int` and `float`
+(optionally bounded, e.g. `Annotated[int, Field(ge=1, le=5)]`),
+`list[Literal[...]]` for multi-select Fields, and `Optional` versions of any
+of these. Every Field must be answered unless it is `Optional`; a required
+multi-select Field needs at least one option, so add an option such as
+`"none"` if that's a valid value. `agreement()` gives Cohen's kappa (two
+Labellers) or Fleiss' kappa (three or more) for `Literal`, `bool` and `int`
+Fields, and raw agreement for all Fields.
+
+The app has no login of its own: anyone with access to the project location
+can read and change every Assignment, so control access with your storage
+permissions. See [ADR 0001](docs/adr/0001-local-file-based-labelling-first.md)
+for why.
+
+### Try it with demo data
+
+To try the app on invented customer feedback, run:
+
+```bash
+python -m laurium.labelling.demo
+```
+
+This creates a project for alice, bob and carol, fills in Simulated Responses
+for bob (all his Records) and carol (most of hers), and opens the app as
+alice. It prints the project location; pass `--location` to choose it, and
+run the command again with the same location to carry on where you left off.
+
+To build your own demo, use the demo data with the rest of the API:
+
+```python
+from laurium.labelling import create_assignments, merge_assignments
+from laurium.labelling.demo import (
+    DEMO_DESCRIPTIONS,
+    DEMO_GUIDELINES,
+    DEMO_SCHEMA,
+    load_demo_records,
+    simulate_responses,
+)
+
+create_assignments(
+    load_demo_records(),  # columns: feedback_id, text, channel
+    DEMO_SCHEMA,
+    DEMO_DESCRIPTIONS,
+    labellers=["alice", "bob"],
+    location="demo-labelling",
+    text_column="text",
+    id_column="feedback_id",
+    context_columns=["channel"],
+    guidelines=DEMO_GUIDELINES,
+    overlap=0.25,
+    seed=0,
+)
+simulate_responses("demo-labelling", ["bob"], completion=0.6, seed=0)
+merge_assignments("demo-labelling").progress
+```
+
+Simulated Responses mostly match what the demo author intended, with
+occasional disagreement. Simulated Labellers do the Overlap Subset first, so
+once alice has labelled her share of it, `agreement()` has Records to compare
+even for Labellers who are only part way through.
+
 ## Notebooks
 
 The [`notebooks/` directory](
@@ -481,6 +611,9 @@ Supported Bedrock models:
 | **encoder_models** | `nli` | Natural Language Inference models for text analysis |
 | | `fine_tune` | Fine-tune transformer models for custom tasks |
 | | `setfit` | SetFit architecture for few-shot classification |
+| **labelling** | `assignments` | Split Records between Labellers and record their Responses |
+| | `launch` | Open the labelling app for one Labeller's Assignment |
+| | `results` | Merge Responses, track progress and measure agreement |
 
 ## Contributing
 

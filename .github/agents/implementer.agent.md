@@ -1,7 +1,6 @@
 ---
 name: implementer
 description: Implements an agreed task with the smallest change, focused tests and checks, following repository conventions.
-tools: [read, search, edit, execute]
 include-custom-instructions: true
 ---
 

@@ -1,7 +1,6 @@
 ---
 name: planner
 description: Read-only planning specialist. Turns a specification into small, testable tasks with risks and open questions.
-tools: [read, search, execute]
 include-custom-instructions: true
 ---
 

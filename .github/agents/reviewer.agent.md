@@ -1,7 +1,6 @@
 ---
 name: reviewer
 description: Independent read-only reviewer. Reports evidence-based findings on a branch or working-tree change and never edits files.
-tools: [read, search, execute]
 include-custom-instructions: true
 ---
 

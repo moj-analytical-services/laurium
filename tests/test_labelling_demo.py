@@ -1,7 +1,10 @@
 """Tests for the human labelling demo data and Simulated Responses."""
 
+from typing import Annotated
+
 import pandas as pd
 import pytest
+from pydantic import Field
 
 from laurium.labelling import (
     create_assignments,
@@ -153,6 +156,17 @@ def test_project_with_a_non_demo_field_is_rejected(tmp_path):
     make_demo_project(tmp_path, schema={**DEMO_SCHEMA, "priority": bool})
 
     with pytest.raises(ValueError, match="priority"):
+        simulate_responses(tmp_path, seed=0)
+
+    assert merge_assignments(tmp_path).labels.empty
+
+
+def test_project_with_a_changed_demo_field_is_rejected(tmp_path):
+    """A demo Field name with a different type cannot be simulated."""
+    narrower = Annotated[int, Field(ge=1, le=3)]
+    make_demo_project(tmp_path, schema={**DEMO_SCHEMA, "urgency": narrower})
+
+    with pytest.raises(ValueError, match="urgency"):
         simulate_responses(tmp_path, seed=0)
 
     assert merge_assignments(tmp_path).labels.empty

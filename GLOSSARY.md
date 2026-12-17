@@ -44,8 +44,8 @@ exactly one Labeller.
 _Avoid_: Gold set, calibration set
 
 **Response**:
-What a **Labeller** last recorded for one **Record**: either a value for every
-**Field**, or a **Skip**.
+What a **Labeller** last recorded for one **Record**: either values for the
+**Fields**, or a **Skip**.
 _Avoid_: Answer, annotation
 
 **Skip**:

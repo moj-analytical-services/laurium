@@ -456,8 +456,9 @@ data = create_assignments(
 ```
 
 Each Labeller then opens their own Assignment in the browser. Responses are
-saved as they go, so Labellers can stop, resume and change earlier answers. A
-Record can be skipped, with an optional reason, if it can't be labelled.
+saved as they go, so Labellers can stop, resume and change earlier
+Responses. A Record can be skipped, with an optional reason, if it can't be
+labelled.
 
 ```python
 from laurium.labelling import launch
@@ -484,7 +485,7 @@ Supported Field types are `Literal[...]`, `bool`, `str`, `int` and `float`
 `list[Literal[...]]` for multi-select Fields, and `Optional` versions of any
 of these. Every Field must be answered unless it is `Optional`; a
 multi-select Field needs at least one option, so add an option such as
-`"none"` if that's a valid answer. `agreement()` gives Cohen's kappa (two
+`"none"` if that's a valid value. `agreement()` gives Cohen's kappa (two
 Labellers) or Fleiss' kappa (three or more) for `Literal`, `bool` and `int`
 Fields, and raw agreement for all Fields.
 

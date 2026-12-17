@@ -1,4 +1,4 @@
-"""Build marimo inputs for Fields and turn answers back into Field values."""
+"""Build marimo inputs for Fields and turn their values into Field values."""
 
 import html
 from typing import Any
@@ -15,7 +15,7 @@ MISSING = object()
 def field_input(spec: FieldSpec, current: Any = MISSING) -> Any:
     """Return a marimo input for a Field, pre-filled with `current`.
 
-    Pass :data:`MISSING` (the default) when there is no saved answer, so
+    Pass :data:`MISSING` (the default) when there is no saved Response, so
     that nothing is pre-selected, not even "no value".
     """
     label = f"**{spec.name}**" + (

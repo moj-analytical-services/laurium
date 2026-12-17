@@ -25,6 +25,7 @@ import pandas as pd
 from pydantic import Field
 
 from laurium.labelling import _storage
+from laurium.labelling._fields import parse_schema
 from laurium.labelling.assignments import (
     PROJECT_FILE,
     Assignment,
@@ -330,13 +331,20 @@ def _check_demo_project(
     project: dict[str, Any], assignments: list[Assignment]
 ) -> None:
     """Raise unless every Field and Record comes from the demo data."""
+    demo_fields = {
+        f.name: _ignoring_description(f.to_json())
+        for f in parse_schema(DEMO_SCHEMA, DEMO_DESCRIPTIONS)
+    }
     unknown = [
-        f["name"] for f in project["fields"] if f["name"] not in DEMO_SCHEMA
+        f["name"]
+        for f in project["fields"]
+        if demo_fields.get(f["name"]) != _ignoring_description(f)
     ]
     if unknown:
         raise ValueError(
             f"Fields not in the demo Schema: {', '.join(unknown)}. "
-            "Simulated Responses only work with demo Fields."
+            "Simulated Responses only work with demo Fields, with the same "
+            "types as in DEMO_SCHEMA."
         )
     texts = {r.text for r in _RECORDS}
     for assignment in assignments:
@@ -347,6 +355,10 @@ def _check_demo_project(
                 f"Records: {', '.join(map(str, others))}. Simulated "
                 "Responses only work with demo Records."
             )
+
+
+def _ignoring_description(field_json: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in field_json.items() if k != "description"}
 
 
 def _with_noise(demo: _DemoRecord, rng: np.random.Generator) -> dict:

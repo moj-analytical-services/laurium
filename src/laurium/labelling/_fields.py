@@ -41,7 +41,7 @@ class FieldSpec:
     options : tuple
         The allowed values for ``"choice"`` and ``"multi_choice"`` Fields.
     optional : bool
-        Whether "no value" (``None``) is an acceptable answer.
+        Whether "no value" (``None``) is an acceptable value.
     bounds : dict
         Numeric bounds keyed by ``"ge"``, ``"gt"``, ``"le"`` and ``"lt"``.
     """

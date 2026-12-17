@@ -46,12 +46,12 @@ class Record:
 
 @dataclass(frozen=True)
 class Response:
-    """A Labeller's latest answer for one Record: a label or a Skip.
+    """What a Labeller last recorded for one Record: a label or a Skip.
 
     Attributes
     ----------
     record_id : Any
-        The ID of the Record this answers.
+        The ID of the Record this Response is for.
     values : dict or None
         Field values keyed by Field name, or ``None`` for a Skip.
     skipped : bool

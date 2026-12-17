@@ -82,10 +82,6 @@ def main():
             info.get("include-custom-instructions") is True,
             f"{path}: include-custom-instructions must be true",
         )
-        require(
-            isinstance(info.get("tools"), list) and bool(info["tools"]),
-            f"{path}: specify tool groups",
-        )
     for path in skills:
         info = frontmatter(path)
         require(

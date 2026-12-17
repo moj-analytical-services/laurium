@@ -168,3 +168,6 @@ cython_debug/
 
 ## marimo session caches can hold notebook output
 __marimo__/
+
+## default output of scripts/labelling_demo.py
+labelling-demo/

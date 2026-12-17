@@ -156,6 +156,10 @@ Each save writes a new object, so labellers never overwrite each other and
 the full history is kept. The latest record for each labeller and row is
 the one used. Hosting the app centrally is later work.
 
+`scripts/labelling_demo.py` sets up a demo job from the made-up comments in
+`data/labelling_demo/customer_feedback.csv` and saves simulated labels, so
+the app and agreement can be tried without real data.
+
 ## Operational constraints
 
 - **Runtime:** Python 3.13 or later, managed with `uv`.

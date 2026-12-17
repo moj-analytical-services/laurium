@@ -554,6 +554,29 @@ and Fleiss' kappa for more, for `Literal`, `bool` and `list[Literal]`
 fields. Shared rows that not every labeller has labelled, including rows
 skipped or marked "unsure", are left out and counted in `n_excluded`.
 
+### Try it with demo data
+
+`data/labelling_demo/customer_feedback.csv` holds 30 made-up customer
+comments. From a clone of this repository, set up a job with simulated
+labels from three labellers, `alex`, `sam` and `kim`:
+
+```bash
+uv run --extra labelling python scripts/labelling_demo.py
+```
+
+This writes the job to `labelling-demo/`, labels every shared row and half
+of each labeller's own rows, and prints the agreement for each field. Then
+open the app as one of the labellers to label the rest:
+
+```bash
+uv run --extra labelling python -m laurium.labelling labelling-demo
+```
+
+Pass a different folder or an S3 prefix as the first argument. In an
+Analytical Platform workspace, add your username with
+`--labellers your-name,sam,kim`, because the app only accepts labellers in
+the job.
+
 ## Supported Models
 
 ### Ollama (Local)

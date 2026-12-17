@@ -49,10 +49,13 @@ notebooks = [
     "altair>=5.5.0",
     "marimo>=0.14.11",
 ]
+labelling = [
+    "marimo>=0.26.0",
+]
 all = [
     "altair>=5.5.0",
     "datasets>=3.6.0",
-    "marimo>=0.14.11",
+    "marimo>=0.26.0",
     "optuna>=4.5.0",
     "peft>=0.15.2",
     "pytorch-lightning==2.6.6",
@@ -112,4 +115,3 @@ exclude_also = [
 [tool.uv]
 exclude-newer = "PT72H"
 constraint-dependencies = ["setuptools>=84.1.0", "tornado>=6.6"]
-

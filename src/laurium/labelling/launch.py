@@ -1,5 +1,6 @@
 """Start the labelling app for one Labeller."""
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -7,6 +8,8 @@ from pathlib import Path
 from laurium.labelling.assignments import open_assignment
 
 _APP = Path(__file__).with_name("_app.py")
+LOCATION_VARIABLE = "LAURIUM_LABELLING_LOCATION"
+LABELLER_VARIABLE = "LAURIUM_LABELLING_LABELLER"
 
 
 def launch(
@@ -52,5 +55,11 @@ def launch(
         command += ["--port", str(port)]
     if headless:
         command.append("--headless")
-    command += ["--", "--location", str(location), "--labeller", labeller]
-    subprocess.run(command, check=True)
+    # marimo's argument parser turns values like "123" or "a=b" into other
+    # things, so the app gets its settings from the environment instead.
+    env = {
+        **os.environ,
+        LOCATION_VARIABLE: str(location),
+        LABELLER_VARIABLE: labeller,
+    }
+    subprocess.run(command, check=True, env=env)

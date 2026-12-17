@@ -483,7 +483,7 @@ merged.to_wide(on_overlap="exclude")  # one row per Record, ready to join to df
 Supported Field types are `Literal[...]`, `bool`, `str`, `int` and `float`
 (optionally bounded, e.g. `Annotated[int, Field(ge=1, le=5)]`),
 `list[Literal[...]]` for multi-select Fields, and `Optional` versions of any
-of these. Every Field must be answered unless it is `Optional`; a
+of these. Every Field must be answered unless it is `Optional`; a required
 multi-select Field needs at least one option, so add an option such as
 `"none"` if that's a valid value. `agreement()` gives Cohen's kappa (two
 Labellers) or Fleiss' kappa (three or more) for `Literal`, `bool` and `int`
@@ -537,7 +537,9 @@ merge_assignments("demo-labelling").progress
 ```
 
 Simulated Responses mostly match what the demo author intended, with
-occasional disagreement, so `agreement()` gives realistic results.
+occasional disagreement. Simulated Labellers do the Overlap Subset first, so
+once alice has labelled her share of it, `agreement()` has Records to compare
+even for Labellers who are only part way through.
 
 ## Notebooks
 

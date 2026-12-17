@@ -139,6 +139,24 @@ def test_optional_field_may_be_left_out(rich):
     assert rich.response(record.id).values == VALID | {"department": None}
 
 
+def test_empty_optional_multi_select_is_recorded_as_no_value(tmp_path):
+    """An empty list for an Optional multi-select Field means no value."""
+    create_assignments(
+        pd.DataFrame({"text": ["The login system crashed!"]}),
+        {"topics": Optional[list[Literal["billing", "login"]]]},
+        {},
+        labellers=["alice"],
+        location=tmp_path,
+        text_column="text",
+    )
+    assignment = open_assignment(tmp_path, "alice")
+    record = assignment.records[0]
+
+    assignment.submit(record.id, {"topics": []})
+
+    assert assignment.response(record.id).values == {"topics": None}
+
+
 @pytest.mark.parametrize(
     ("changes", "message"),
     [

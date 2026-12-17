@@ -67,11 +67,16 @@ class FieldSpec:
     def validate(self, value: Any) -> Any:
         """Check a Labeller's value for this Field and return it.
 
+        An empty list for an Optional multi-select Field is returned as
+        ``None``, meaning no value.
+
         Raises
         ------
         LabelValidationError
             If the value does not fit the Field's type, options or bounds.
         """
+        if value == [] and self.kind == "multi_choice" and self.optional:
+            value = None
         if value is None:
             if self.optional:
                 return None

@@ -216,3 +216,16 @@ def test_demo_script_sets_up_a_project_and_launches_for_alice(
     progress = merge_assignments(location).progress.set_index("labeller")
     assert progress.loc["alice", "remaining"] == 9
     assert launches[-1] == (str(location), "alice", {"port": None})
+
+
+def test_partly_simulated_labellers_cover_the_overlap_subset(tmp_path):
+    """Shared Records are done first, so agreement covers all of them."""
+    make_demo_project(tmp_path)
+
+    simulate_responses(tmp_path, labellers=["carol"], completion=0.6, seed=0)
+    simulate_responses(tmp_path, labellers=["alice", "bob"], seed=0)
+
+    agreement = merge_assignments(tmp_path).agreement()
+    assert (agreement["n_records"] + agreement["n_skipped"]).tolist() == [
+        5
+    ] * 5

@@ -268,11 +268,12 @@ def simulate_responses(
 ) -> None:
     """Fill in Simulated Responses for Labellers in a demo project.
 
-    Each simulated Labeller labels their Records in Assignment order with
-    the values the demo author intended, changed now and then as a person
-    might: rarely on clear Records, often on ambiguous ones. The garbled
-    Record is always Skipped. Existing Responses are never replaced, so
-    running this again does nothing more.
+    Each simulated Labeller labels their Records with the values the demo
+    author intended, changed now and then as a person might: rarely on clear
+    Records, often on ambiguous ones. They label the Overlap Subset first,
+    so agreement can be measured early, then the rest in Assignment order.
+    The garbled Record is always Skipped. Existing Responses are never
+    replaced, so running this again does nothing more.
 
     Parameters
     ----------
@@ -305,12 +306,17 @@ def simulate_responses(
     _check_demo_project(project, assignments)
     by_text = {r.text: r for r in _RECORDS}
     streams = np.random.SeedSequence(seed).spawn(len(everyone))
+    overlap_ids = set(project["overlap_ids"])
     for assignment in assignments:
         rng = np.random.default_rng(
             streams[everyone.index(assignment.labeller)]
         )
         fields = [f.name for f in assignment.fields]
-        records = assignment.records
+        # Shared Records first, so partly done Labellers still give
+        # agreement data.
+        records = sorted(
+            assignment.records, key=lambda r: r.id not in overlap_ids
+        )
         target = _round_half_up(Decimal(str(completion)) * len(records))
         done = sum(assignment.response(r.id) is not None for r in records)
         for record in records:
@@ -415,6 +421,9 @@ To see the results so far, in Python:
     merged = merge_assignments({location!r})
     merged.progress
     merged.agreement()
+
+agreement() compares Records that every Labeller has done, so label some
+of alice's Records first.
 """
 
 

@@ -1,7 +1,7 @@
 """marimo app in which a Labeller works through their Assignment.
 
-Start it with :func:`laurium.labelling.launch`, which passes ``--location``
-and ``--labeller`` through to this app.
+Start it with :func:`laurium.labelling.launch`, which passes the location
+and Labeller to this app in environment variables.
 """
 
 import marimo
@@ -36,9 +36,14 @@ def _():
 
 @app.cell
 def _(mo, open_assignment):
-    _args = mo.cli_args()
+    import os
+
+    from laurium.labelling.launch import LABELLER_VARIABLE, LOCATION_VARIABLE
+
+    _location = os.environ.get(LOCATION_VARIABLE)
+    _labeller = os.environ.get(LABELLER_VARIABLE)
     mo.stop(
-        not (_args.get("location") and _args.get("labeller")),
+        not (_location and _labeller),
         mo.callout(
             mo.md(
                 "Start this app with "
@@ -47,7 +52,7 @@ def _(mo, open_assignment):
             kind="danger",
         ),
     )
-    assignment = open_assignment(_args.get("location"), _args.get("labeller"))
+    assignment = open_assignment(_location, _labeller)
     return (assignment,)
 
 

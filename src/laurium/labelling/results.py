@@ -108,13 +108,15 @@ class Merged:
             - ``field``: the Field name.
             - ``method``: ``"cohen"`` (two Labellers) or ``"fleiss"`` (three
               or more) for single-choice, ``bool`` and ``int`` Fields, with
-              each value treated as a separate category; missing for other
-              Fields, where only raw agreement is reported.
+              each value treated as a separate category. Missing for other
+              Fields, where only raw agreement is reported, and when no
+              Records can be compared yet.
             - ``kappa``: Cohen's or Fleiss' kappa, or NaN if not
               applicable or undefined (e.g. everyone gave the same value
               throughout).
             - ``percent_agreement``: the share of Records where every
-              Labeller gave exactly the same value.
+              Labeller gave exactly the same value, or NaN if no Records
+              can be compared yet.
             - ``n_records``: the number of Records compared.
             - ``n_skipped``: Overlap Subset Records left out due to a Skip.
 

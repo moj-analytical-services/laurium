@@ -6,7 +6,14 @@ from pathlib import Path
 from typing import Any, Generator, Iterable, Optional
 
 import pandas as pd
-import pydbtools
+
+try:
+    import pydbtools
+except ImportError as e:  # pragma: no cover
+    raise ImportError(
+        "pydbtools is required for this module. "
+        "Install it with `pip install laurium[all]`."
+    ) from e
 
 
 def data_loader(

@@ -1,7 +1,14 @@
 """Submodule for computing metrics as required by fine_tuner."""
 
-import evaluate
 import numpy as np
+
+try:
+    import evaluate
+except ImportError as e:  # pragma: no cover
+    raise ImportError(
+        "evaluate is required for this module. "
+        "Install it with `pip install laurium[all]`."
+    ) from e
 
 
 def compute_metrics(

@@ -1,6 +1,6 @@
 """Tests for creating and working through labelling Assignments."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
 import pandas as pd
 import pydantic
@@ -153,6 +153,7 @@ def test_duplicate_ids_are_rejected(tmp_path):
         (["alice"], 0.1, "more than one Labeller"),
         (["alice", "bob"], 1.5, "between 0 and 1"),
         (["alice", "alice"], 0.0, "unique"),
+        (["alice", "Alice"], 0.0, "unique"),
         (["al/ice", "bob"], 0.0, "letters, digits"),
     ],
 )
@@ -193,7 +194,16 @@ class Address(pydantic.BaseModel):
 
 @pytest.mark.parametrize(
     "field_type",
-    [dict[str, str], Address, list[str], int | str, bytes],
+    [
+        dict[str, str],
+        Address,
+        list[str],
+        int | str,
+        bytes,
+        Annotated[int, pydantic.Field(multiple_of=5)],
+        Annotated[str, pydantic.Field(max_length=3)],
+        pydantic.constr(pattern="^[a-z]+$"),
+    ],
 )
 def test_unsupported_field_types_are_rejected_at_setup(tmp_path, field_type):
     """Schemas with types the app cannot render fail before writing."""
@@ -210,7 +220,9 @@ def test_unsupported_field_types_are_rejected_at_setup(tmp_path, field_type):
     assert not any(tmp_path.iterdir())
 
 
-@pytest.mark.parametrize("name", ["labeller", "skipped", "timestamp", "id"])
+@pytest.mark.parametrize(
+    "name", ["labeller", "skipped", "timestamp", "id", "text"]
+)
 def test_field_names_that_clash_with_output_columns_are_rejected(
     tmp_path, name
 ):
@@ -239,4 +251,56 @@ def test_generated_ids_never_overwrite_an_existing_column(tmp_path):
             labellers=["alice"],
             location=tmp_path,
             text_column="text",
+        )
+
+
+def test_overlap_rounds_half_up_exactly(tmp_path):
+    """29% of 50 Records is 14.5, which rounds up to 15."""
+    create_assignments(
+        make_df(50),
+        SCHEMA,
+        DESCRIPTIONS,
+        labellers=["alice", "bob"],
+        location=tmp_path,
+        text_column="text",
+        id_column="id",
+        overlap=0.29,
+        seed=0,
+    )
+
+    shared = set(record_ids(tmp_path, "alice")) & set(
+        record_ids(tmp_path, "bob")
+    )
+    assert len(shared) == 15
+
+
+def test_ids_must_be_text_or_integers(tmp_path):
+    """IDs that would not survive saving unchanged are rejected."""
+    df = make_df(2).assign(id=pd.to_datetime(["2024-01-01", "2024-01-02"]))
+
+    with pytest.raises(TypeError, match="'id'"):
+        create_assignments(
+            df,
+            SCHEMA,
+            DESCRIPTIONS,
+            labellers=["alice"],
+            location=tmp_path,
+            text_column="text",
+            id_column="id",
+        )
+
+
+def test_records_without_text_are_rejected(tmp_path):
+    """A missing text would show Labellers 'nan', so it fails at setup."""
+    df = make_df(2).assign(text=["fine", None])
+
+    with pytest.raises(ValueError, match="'text'"):
+        create_assignments(
+            df,
+            SCHEMA,
+            DESCRIPTIONS,
+            labellers=["alice"],
+            location=tmp_path,
+            text_column="text",
+            id_column="id",
         )

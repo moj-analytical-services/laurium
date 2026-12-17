@@ -22,9 +22,10 @@ def field_input(spec: FieldSpec, current: Any = MISSING) -> Any:
         f": {spec.description}" if spec.description else ""
     )
     if spec.kind in ("choice", "bool"):
-        options = _option_labels(
-            spec.options if spec.kind == "choice" else (True, False),
-            yes_no=spec.kind == "bool",
+        options: dict[str, Any] = (
+            {"Yes": True, "No": False}
+            if spec.kind == "bool"
+            else _option_labels(spec.options)
         )
         if spec.optional:
             options[NO_VALUE] = None
@@ -67,7 +68,8 @@ def to_value(spec: FieldSpec, raw: Any) -> Any:
     if spec.kind in ("int", "float"):
         return _parse_number(spec, raw)
     if spec.kind == "multi_choice":
-        return list(raw or [])
+        # An empty selection is "no value"; validation decides if that's OK.
+        return list(raw or []) or None
     return raw
 
 
@@ -107,9 +109,7 @@ def _number_hint(spec: FieldSpec) -> str:
     return kind + (f" ({', '.join(parts)})" if parts else "")
 
 
-def _option_labels(options: tuple, yes_no: bool = False) -> dict[str, Any]:
-    if yes_no:
-        return {"Yes": True, "No": False}
+def _option_labels(options: tuple) -> dict[str, Any]:
     labels = {str(o): o for o in options}
     if len(labels) != len(options):
         labels = {repr(o): o for o in options}

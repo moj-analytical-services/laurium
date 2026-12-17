@@ -465,7 +465,8 @@ from laurium.labelling import launch
 launch("s3://my-bucket/feedback-labelling", "alice")
 ```
 
-Labellers never see the LLM's predictions. At any point, combine the labels
+The app doesn't show the LLM's predictions, so labels aren't biased by them;
+don't add predictions to `context_columns`. At any point, combine the labels
 done so far:
 
 ```python
@@ -474,14 +475,18 @@ from laurium.labelling import merge_assignments
 merged = merge_assignments("s3://my-bucket/feedback-labelling")
 merged.progress  # labelled, skipped and remaining Records per Labeller
 merged.labels  # one row per Labeller per Record
-merged.agreement()  # Cohen's or Fleiss' kappa per Field on the Overlap Subset
+merged.agreement()  # kappa and raw agreement per Field on the Overlap Subset
 merged.to_wide(on_overlap="exclude")  # one row per Record, ready to join to df
 ```
 
 Supported Field types are `Literal[...]`, `bool`, `str`, `int` and `float`
 (optionally bounded, e.g. `Annotated[int, Field(ge=1, le=5)]`),
 `list[Literal[...]]` for multi-select Fields, and `Optional` versions of any
-of these. Every Field must be answered unless it is `Optional`.
+of these. Every Field must be answered unless it is `Optional`; a
+multi-select Field needs at least one option, so add an option such as
+`"none"` if that's a valid answer. `agreement()` gives Cohen's kappa (two
+Labellers) or Fleiss' kappa (three or more) for `Literal`, `bool` and `int`
+Fields, and raw agreement for all Fields.
 
 The app has no login of its own: anyone with access to the project location
 can read and change every Assignment, so control access with your storage

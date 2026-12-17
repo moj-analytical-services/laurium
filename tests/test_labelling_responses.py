@@ -2,6 +2,7 @@
 
 from typing import Annotated, Literal, Optional
 
+import annotated_types
 import pandas as pd
 import pydantic
 import pytest
@@ -117,7 +118,6 @@ def rich(tmp_path):
     [
         {},
         {"department": None},
-        {"topics": []},
         {"confidence": 1},
         {"urgency": 1},
     ],
@@ -155,6 +155,7 @@ def test_optional_field_may_be_left_out(rich):
         ({"topics": "login"}, "topics"),
         ({"topics": ["login", "login"]}, "topics"),
         ({"topics": ["payroll"]}, "topics"),
+        ({"topics": []}, "topics"),
         ({"summary": "   "}, "summary"),
         ({"summary": 7}, "summary"),
         ({"department": "HR"}, "department"),
@@ -243,3 +244,28 @@ def test_opening_an_unknown_labellers_assignment_names_the_labellers(location):
     """A typo in the Labeller name gives a helpful error."""
     with pytest.raises(ValueError, match="alice"):
         open_assignment(location, "alcie")
+
+
+@pytest.mark.parametrize(
+    "field_type",
+    [
+        pydantic.conint(ge=1, le=5),
+        Annotated[int, annotated_types.Interval(ge=1, le=5)],
+    ],
+)
+def test_grouped_bounds_are_enforced(tmp_path, field_type):
+    """Bounds written as ``conint`` or ``Interval`` still apply."""
+    create_assignments(
+        pd.DataFrame({"text": ["great"]}),
+        {"urgency": field_type},
+        {},
+        labellers=["alice"],
+        location=tmp_path,
+        text_column="text",
+    )
+    assignment = open_assignment(tmp_path, "alice")
+    record = assignment.records[0]
+
+    with pytest.raises(LabelValidationError, match="urgency"):
+        assignment.submit(record.id, {"urgency": 6})
+    assignment.submit(record.id, {"urgency": 5})

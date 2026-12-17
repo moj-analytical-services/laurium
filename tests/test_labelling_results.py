@@ -276,3 +276,24 @@ def test_agreement_needs_an_overlap_subset(tmp_path):
 
     with pytest.raises(ValueError, match="no Overlap Subset"):
         merge_assignments(tmp_path).agreement()
+
+
+def test_int_fields_get_kappa_treating_each_value_as_a_category(tmp_path):
+    """Worked example: agree on 3 of 4; chance agreement 0.5; kappa 0.5."""
+    make_overlap_project(tmp_path, 4, ["a", "b"], {"rating": int})
+    submit_all(
+        tmp_path, "a", {i: {"rating": v} for i, v in enumerate([1, 1, 2, 2])}
+    )
+    submit_all(
+        tmp_path, "b", {i: {"rating": v} for i, v in enumerate([1, 2, 2, 2])}
+    )
+
+    row = (
+        merge_assignments(tmp_path)
+        .agreement()
+        .set_index("field")
+        .loc["rating"]
+    )
+
+    assert row["method"] == "cohen"
+    assert row["kappa"] == pytest.approx(0.5)

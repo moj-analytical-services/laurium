@@ -2,7 +2,7 @@
 
 import math
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
@@ -17,6 +17,8 @@ from laurium.labelling.assignments import (
 )
 
 _RESPONSE_COLUMNS = ["skipped", "skip_reason", "timestamp"]
+# Field kinds whose values are categories, so kappa makes sense.
+_CATEGORICAL_KINDS = ("choice", "bool", "int")
 
 
 @dataclass(frozen=True)
@@ -37,8 +39,8 @@ class Merged:
 
     labels: pd.DataFrame
     progress: pd.DataFrame
-    _assignments: dict[str, Assignment]
-    _project: dict[str, Any]
+    _assignments: dict[str, Assignment] = field(repr=False, compare=False)
+    _project: dict[str, Any] = field(repr=False, compare=False)
 
     @property
     def _fields(self) -> list[FieldSpec]:
@@ -105,8 +107,9 @@ class Merged:
 
             - ``field``: the Field name.
             - ``method``: ``"cohen"`` (two Labellers) or ``"fleiss"`` (three
-              or more) for single-choice and ``bool`` Fields; missing for
-              other Fields, where only raw agreement is reported.
+              or more) for single-choice, ``bool`` and ``int`` Fields, with
+              each value treated as a separate category; missing for other
+              Fields, where only raw agreement is reported.
             - ``kappa``: Cohen's or Fleiss' kappa, or NaN if not
               applicable or undefined (e.g. everyone gave the same value
               throughout).
@@ -142,7 +145,7 @@ class Merged:
 
         rows = []
         for spec in self._fields:
-            ratings = [
+            values_by_record = [
                 [
                     _comparable(by_record.loc[(i, name), spec.name])
                     for name in labellers
@@ -150,20 +153,21 @@ class Merged:
                 for i in complete_ids
             ]
             method, kappa = None, math.nan
-            if spec.kind in ("choice", "bool") and ratings:
+            if spec.kind in _CATEGORICAL_KINDS and values_by_record:
                 method = "cohen" if len(labellers) == 2 else "fleiss"
-                kappa = _KAPPAS[method](ratings)
+                kappa = _KAPPAS[method](values_by_record)
             rows.append(
                 {
                     "field": spec.name,
                     "method": method,
                     "kappa": kappa,
                     "percent_agreement": (
-                        sum(len(set(r)) == 1 for r in ratings) / len(ratings)
-                        if ratings
+                        sum(len(set(r)) == 1 for r in values_by_record)
+                        / len(values_by_record)
+                        if values_by_record
                         else math.nan
                     ),
-                    "n_records": len(ratings),
+                    "n_records": len(values_by_record),
                     "n_skipped": len(skipped_ids),
                 }
             )
@@ -177,26 +181,26 @@ def _comparable(value: Any) -> Any:
     return (type(value).__name__, value)
 
 
-def _cohen_kappa(ratings: list[list[Any]]) -> float:
-    n = len(ratings)
-    first = Counter(r[0] for r in ratings)
-    second = Counter(r[1] for r in ratings)
-    observed = sum(a == b for a, b in ratings) / n
+def _cohen_kappa(values: list[list[Any]]) -> float:
+    n = len(values)
+    first = Counter(r[0] for r in values)
+    second = Counter(r[1] for r in values)
+    observed = sum(a == b for a, b in values) / n
     expected = sum(first[k] * second[k] for k in first) / n**2
     return _kappa(observed, expected)
 
 
-def _fleiss_kappa(ratings: list[list[Any]]) -> float:
-    n_records, n_raters = len(ratings), len(ratings[0])
-    per_record = [Counter(r) for r in ratings]
+def _fleiss_kappa(values: list[list[Any]]) -> float:
+    n_records, n_labellers = len(values), len(values[0])
+    per_record = [Counter(r) for r in values]
     totals: Counter = sum(per_record, Counter())
     expected = sum(
-        (count / (n_records * n_raters)) ** 2 for count in totals.values()
+        (count / (n_records * n_labellers)) ** 2 for count in totals.values()
     )
     observed = (
         sum(
-            (sum(c**2 for c in counts.values()) - n_raters)
-            / (n_raters * (n_raters - 1))
+            (sum(c**2 for c in counts.values()) - n_labellers)
+            / (n_labellers * (n_labellers - 1))
             for counts in per_record
         )
         / n_records

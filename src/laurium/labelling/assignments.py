@@ -5,6 +5,7 @@ import re
 import uuid
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any
 
@@ -98,7 +99,8 @@ def create_assignments(
         extraction. Supported types are ``Literal[...]``, ``bool``, ``str``,
         ``int``, ``float`` (optionally with bounds, e.g.
         ``Annotated[int, Field(ge=1, le=5)]``), ``list[Literal[...]]``, and
-        ``Optional`` versions of these.
+        ``Optional`` versions of these. Other constraints, such as
+        ``max_length`` or ``pattern``, are rejected.
     descriptions : dict[str, str]
         Field descriptions, shown to Labellers alongside each Field.
     labellers : list[str]
@@ -109,12 +111,15 @@ def create_assignments(
         must not already contain a project: Assignments are fixed once
         created.
     text_column : str
-        The column holding the text to label.
+        The column holding the text to label. It must have no missing
+        values.
     id_column : str, optional
-        A column of unique Record IDs. If not given, a ``record_id`` column
-        of random UUIDs is generated and added to the returned DataFrame.
+        A column of unique Record IDs, as text or integers. If not given, a
+        ``record_id`` column of random UUIDs is generated and added to the
+        returned DataFrame.
     context_columns : list[str], optional
-        Extra columns shown to Labellers alongside the text.
+        Extra columns shown to Labellers alongside the text. Don't include
+        model predictions, which would bias the labels.
     guidelines : str, optional
         Markdown Guidelines shown to Labellers.
     overlap : float, default 0.0
@@ -134,10 +139,12 @@ def create_assignments(
     Raises
     ------
     TypeError
-        If a Field type is not supported.
+        If a Field type or constraint is not supported, or IDs are not text
+        or integers.
     ValueError
-        If IDs are not unique, Labeller names are invalid, `overlap` is out
-        of range, or a Field name clashes with an output column.
+        If IDs are not unique, any text is missing, Labeller names are
+        invalid, `overlap` is out of range, or a Field name clashes with an
+        output column.
     FileExistsError
         If a project already exists at `location`.
     """
@@ -163,7 +170,18 @@ def create_assignments(
         )
     elif not df[id_column].is_unique:
         raise ValueError(f"ID column {id_column!r} must be unique.")
-    reserved = {id_column, *RESERVED_COLUMNS}
+    elif not all(_is_id(v) for v in df[id_column]):
+        raise TypeError(
+            f"ID column {id_column!r} must hold text or integers, so labels "
+            "can be joined back to your data."
+        )
+    n_missing = int(df[text_column].isna().sum())
+    if n_missing:
+        raise ValueError(
+            f"Text column {text_column!r} is missing for {n_missing} "
+            "Records; remove them or fill them in."
+        )
+    reserved = {id_column, text_column, *RESERVED_COLUMNS}
     for f in fields:
         if f.name in reserved:
             raise ValueError(
@@ -180,7 +198,7 @@ def create_assignments(
         for _, row in df.iterrows()
     ]
     order = rng.permutation(len(records))
-    n_overlap = math.floor(overlap * len(records) + 0.5)
+    n_overlap = _round_half_up(Decimal(str(overlap)) * len(records))
     overlap_part = order[:n_overlap]
     shares = np.array_split(order[n_overlap:], len(labellers))
 
@@ -264,11 +282,27 @@ class Assignment:
             If any value does not fit the Schema; nothing is saved.
         """
         checked = validate_values(self.fields, values)
-        self._save(Response(record_id, checked, False, None, _now()))
+        self._save(
+            Response(
+                record_id=record_id,
+                values=checked,
+                skipped=False,
+                skip_reason=None,
+                timestamp=_now(),
+            )
+        )
 
     def skip(self, record_id: Any, reason: str | None = None) -> None:
         """Save a Skip for a Record, replacing any earlier Response."""
-        self._save(Response(record_id, None, True, reason or None, _now()))
+        self._save(
+            Response(
+                record_id=record_id,
+                values=None,
+                skipped=True,
+                skip_reason=reason or None,
+                timestamp=_now(),
+            )
+        )
 
     def _record(self, record_id: Any) -> Record:
         try:
@@ -313,8 +347,9 @@ def _assignment_path(location: str | Path, labeller: str) -> str:
 def _check_allocation(labellers: list[str], overlap: float) -> None:
     if not labellers:
         raise ValueError("At least one Labeller is required.")
-    if len(set(labellers)) != len(labellers):
-        raise ValueError("Labeller names must be unique.")
+    # Names become file names, which some filesystems treat case-blindly.
+    if len({name.casefold() for name in labellers}) != len(labellers):
+        raise ValueError("Labeller names must be unique, ignoring case.")
     for name in labellers:
         if not _LABELLER_NAME.fullmatch(name):
             raise ValueError(
@@ -344,6 +379,16 @@ def _plain(value: Any) -> Any:
     if isinstance(value, (str, int, float, bool)):
         return value
     return str(value)
+
+
+def _is_id(value: Any) -> bool:
+    if isinstance(value, np.generic):
+        value = value.item()
+    return isinstance(value, (str, int)) and not isinstance(value, bool)
+
+
+def _round_half_up(value: Decimal) -> int:
+    return int(value.quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
 def _generate_id(rng: np.random.Generator) -> str:

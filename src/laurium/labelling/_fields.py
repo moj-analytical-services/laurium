@@ -8,10 +8,16 @@ from typing import Annotated, Any, Literal, Union
 
 import annotated_types
 from pydantic.fields import FieldInfo
+from pydantic.types import Strict
 
 Kind = Literal["choice", "multi_choice", "bool", "text", "int", "float"]
 
-_BOUNDS = ("ge", "gt", "le", "lt")
+_BOUNDS = {
+    annotated_types.Ge: "ge",
+    annotated_types.Gt: "gt",
+    annotated_types.Le: "le",
+    annotated_types.Lt: "lt",
+}
 _OPTION_TYPES = (str, int, float, bool)
 
 
@@ -126,8 +132,8 @@ def _check_choice(spec: FieldSpec, value: Any) -> str | None:
 
 
 def _check_multi_choice(spec: FieldSpec, value: Any) -> str | None:
-    if not isinstance(value, list):
-        return "must be a list"
+    if not isinstance(value, list) or not value:
+        return "must be a non-empty list"
     if len(set(map(repr, value))) != len(value):
         return "must not repeat options"
     if not all(_matches_option(v, spec.options) for v in value):
@@ -190,7 +196,8 @@ def parse_schema(
 
 
 def _parse_field(name: str, tp: Any, description: str) -> FieldSpec:
-    tp, bounds = _strip_annotated(tp)
+    original = tp
+    tp, bounds = _strip_annotated(name, tp)
     optional = False
     if typing.get_origin(tp) in (Union, types.UnionType):
         args = typing.get_args(tp)
@@ -198,17 +205,19 @@ def _parse_field(name: str, tp: Any, description: str) -> FieldSpec:
         if len(non_none) != 1 or len(args) != 2:
             raise _unsupported(name, tp)
         optional = True
-        tp, inner_bounds = _strip_annotated(non_none[0])
+        tp, inner_bounds = _strip_annotated(name, non_none[0])
         bounds |= inner_bounds
 
     kind, options = _kind_of(name, tp)
+    if bounds and kind not in ("int", "float"):
+        raise _unsupported(name, original)
     return FieldSpec(
         name=name,
         kind=kind,
         description=description,
         options=options,
         optional=optional,
-        bounds=bounds if kind in ("int", "float") else {},
+        bounds=bounds,
     )
 
 
@@ -217,8 +226,8 @@ def _kind_of(name: str, tp: Any) -> tuple[Kind, tuple]:
         return "choice", _literal_options(name, tp)
     if typing.get_origin(tp) is list:
         (inner,) = typing.get_args(tp) or (Any,)
-        inner, _ = _strip_annotated(inner)
-        if typing.get_origin(inner) is Literal:
+        inner, bounds = _strip_annotated(name, inner)
+        if typing.get_origin(inner) is Literal and not bounds:
             return "multi_choice", _literal_options(name, inner)
         raise _unsupported(name, tp)
     simple: dict[Any, Kind] = {
@@ -239,22 +248,39 @@ def _literal_options(name: str, tp: Any) -> tuple:
     return options
 
 
-def _strip_annotated(tp: Any) -> tuple[Any, dict[str, float]]:
-    """Remove ``Annotated`` wrappers, collecting any numeric bounds."""
+def _strip_annotated(name: str, tp: Any) -> tuple[Any, dict[str, float]]:
+    """Remove ``Annotated`` wrappers, collecting any numeric bounds.
+
+    Raises
+    ------
+    TypeError
+        If there is a constraint other than a numeric bound or strictness,
+        since the app could not enforce it.
+    """
+    original = tp
     bounds: dict[str, float] = {}
     while typing.get_origin(tp) is Annotated:
         tp, *metadata = typing.get_args(tp)
-        for meta in metadata:
-            constraints = (
-                meta.metadata if isinstance(meta, FieldInfo) else [meta]
-            )
-            for constraint in constraints:
-                if isinstance(constraint, annotated_types.BaseMetadata):
-                    for bound in _BOUNDS:
-                        value = getattr(constraint, bound, None)
-                        if value is not None:
-                            bounds[bound] = value
+        for constraint in _constraints(metadata):
+            bound = _BOUNDS.get(type(constraint))
+            if bound is not None:
+                bounds[bound] = getattr(constraint, bound)
+            elif not isinstance(constraint, Strict):
+                raise _unsupported(name, original)
     return tp, bounds
+
+
+def _constraints(metadata: list[Any]) -> typing.Iterator[Any]:
+    """Flatten ``Annotated`` metadata into individual constraints."""
+    for meta in metadata:
+        if meta is None:
+            continue
+        if isinstance(meta, FieldInfo):
+            yield from _constraints(meta.metadata)
+        elif isinstance(meta, annotated_types.GroupedMetadata):
+            yield from _constraints(list(meta))
+        else:
+            yield meta
 
 
 def _unsupported(name: str, tp: Any) -> TypeError:

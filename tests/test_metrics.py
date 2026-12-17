@@ -1,9 +1,14 @@
 """Test metric computation helpers."""
 
 import numpy as np
+import pandas as pd
 import pytest
 
-from laurium.components.eval_metrics import compute_metrics
+from laurium.components.eval_metrics import (
+    classification_report_df,
+    compute_label_metrics,
+    compute_metrics,
+)
 
 
 @pytest.fixture(name="imperfect_multiclass_eval_pred")
@@ -129,7 +134,7 @@ def test_compute_metrics_bad_metric(
     imperfect_multiclass_eval_pred: tuple[np.ndarray, np.ndarray],
 ) -> None:
     """Test compute_metrics with bad metric."""
-    with pytest.raises(FileNotFoundError):
+    with pytest.raises(ValueError, match="Unsupported metrics"):
         compute_metrics(
             imperfect_multiclass_eval_pred, ["non_existent_metric"]
         )
@@ -155,3 +160,78 @@ def test_compute_metrics_mismatched_logits() -> None:
     labels = np.array([0, 1, 2])
     with pytest.raises(ValueError):
         compute_metrics((logits, labels), ["accuracy"])
+
+
+def test_compute_metrics_average_none_returns_per_label(
+    imperfect_multiclass_eval_pred: tuple[np.ndarray, np.ndarray],
+) -> None:
+    """Test per-label recall matches the confusion matrix rows."""
+    result = compute_metrics(
+        imperfect_multiclass_eval_pred, ["recall"], average="none"
+    )
+
+    assert result["recall"] == pytest.approx([4 / 5, 2 / 3, 1 / 2])
+
+
+def test_compute_label_metrics_binary_sentiment(
+    sentiment_df: pd.DataFrame,
+) -> None:
+    """Test binary metrics from 3 TP, 2 FP, 2 FN, 3 TN."""
+    result = compute_label_metrics(
+        sentiment_df["human_label"],
+        sentiment_df["ai_label"],
+        ["accuracy", "precision", "recall", "f1", "cohen_kappa"],
+        average="macro",
+    )
+
+    assert result["accuracy"] == pytest.approx(0.6)
+    assert result["precision"] == pytest.approx(0.6)
+    assert result["recall"] == pytest.approx(0.6)
+    assert result["f1"] == pytest.approx(0.6)
+    assert result["cohen_kappa"] == pytest.approx(0.2)
+
+
+def test_compute_label_metrics_balanced_and_mcc(
+    sentiment_df: pd.DataFrame,
+) -> None:
+    """Test balanced accuracy and Matthews correlation."""
+    result = compute_label_metrics(
+        sentiment_df["human_label"],
+        sentiment_df["ai_label"],
+        ["balanced_accuracy", "matthews_corrcoef"],
+    )
+
+    assert result["balanced_accuracy"] == pytest.approx(0.6)
+    assert result["matthews_corrcoef"] == pytest.approx(0.2)
+
+
+def test_compute_label_metrics_zero_division_is_zero() -> None:
+    """Test a label never predicted scores 0 precision rather than warning."""
+    result = compute_label_metrics(
+        ["a", "b"],
+        ["a", "a"],
+        ["precision"],
+        average="none",
+        labels=["a", "b"],
+    )
+
+    assert result["precision"] == pytest.approx([0.5, 0.0])
+
+
+def test_compute_label_metrics_unknown_metric_raises() -> None:
+    """Test unsupported metric names are rejected."""
+    with pytest.raises(ValueError, match="Unsupported metrics"):
+        compute_label_metrics([0, 1], [0, 1], ["bleu"])
+
+
+def test_classification_report_df_includes_unpredicted_label() -> None:
+    """Test per-label rows, support and average rows."""
+    report = classification_report_df(
+        ["a", "a", "b", "c"], ["a", "b", "b", "b"], labels=["a", "b", "c"]
+    )
+
+    assert list(report.index) == ["a", "b", "c", "macro avg", "weighted avg"]
+    assert report.loc["c", "recall"] == 0
+    assert report.loc["c", "support"] == 1
+    assert report.loc["b", "precision"] == pytest.approx(1 / 3)
+    assert report.loc["a", "f1"] == pytest.approx(2 / 3)

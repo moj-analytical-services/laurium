@@ -1,7 +1,79 @@
-"""Submodule for computing metrics as required by fine_tuner."""
+"""Submodule for computing classification metrics with scikit-learn."""
 
-import evaluate
+from __future__ import annotations
+
+from collections.abc import Sequence
+
 import numpy as np
+import pandas as pd
+from sklearn import metrics as skm
+
+_AVERAGED = {
+    "precision": skm.precision_score,
+    "recall": skm.recall_score,
+    "f1": skm.f1_score,
+}
+_UNAVERAGED = {
+    "accuracy": skm.accuracy_score,
+    "balanced_accuracy": skm.balanced_accuracy_score,
+    "matthews_corrcoef": skm.matthews_corrcoef,
+    "cohen_kappa": skm.cohen_kappa_score,
+}
+SUPPORTED_METRICS = sorted({*_AVERAGED, *_UNAVERAGED})
+
+
+def compute_label_metrics(
+    y_true: Sequence,
+    y_pred: Sequence,
+    metrics: list[str],
+    average: str = "macro",
+    labels: list | None = None,
+) -> dict:
+    """Calculate metric scores between true and predicted labels.
+
+    Parameters
+    ----------
+    y_true : Sequence
+        Ground truth labels.
+    y_pred : Sequence
+        Predicted labels.
+    metrics : list[str]
+        Names to compute; see ``SUPPORTED_METRICS``.
+    average : str, default="macro"
+        One of "macro", "micro", "weighted" or "none" (per-label array, in
+        ``labels`` order). Only applies to precision, recall and f1.
+    labels : list | None, default=None
+        Label set and order. Defaults to the sorted union seen in the data.
+
+    Returns
+    -------
+    dict
+        Mapping of metric name to score.
+
+    Raises
+    ------
+    ValueError
+        If a metric name is not supported or inputs are inconsistent.
+    """
+    unknown = [m for m in metrics if m not in SUPPORTED_METRICS]
+    if unknown:
+        raise ValueError(
+            f"Unsupported metrics {unknown}; choose from {SUPPORTED_METRICS}"
+        )
+    sk_average = None if average == "none" else average
+    results = {}
+    for metric in metrics:
+        if metric in _AVERAGED:
+            results[metric] = _AVERAGED[metric](
+                y_true,
+                y_pred,
+                labels=labels,
+                average=sk_average,
+                zero_division=0,
+            )
+        else:
+            results[metric] = _UNAVERAGED[metric](y_true, y_pred)
+    return results
 
 
 def compute_metrics(
@@ -12,56 +84,66 @@ def compute_metrics(
 ) -> dict:
     """Calculate metrics scores for model predictions.
 
-    This function computes metrics scores between model predictions
-    and ground truth labels.
-
     Parameters
     ----------
     eval_pred : tuple[np.ndarray, np.ndarray]
-        A tuple containing (logits, labels) where:
-        - logits: numpy array of shape (n_samples, n_classes) containing model
-            predictions
-        - labels: numpy array of shape (n_samples,) containing ground truth
-            labels
+        A tuple containing (logits, labels) where logits has shape
+        (n_samples, n_classes) and labels has shape (n_samples,).
     metrics : list[str]
-        List of metrics for evaluation
-    config_name : str, default="mutliclass"
-        Determine configuration for metrics
-    average: str, default="macro"
-        The averaging method to use for calculating metrics scores.
-        - "macro": Calculate metrics for each label and find their unweighted
-            mean.
-        - "micro": Calculate metrics globally by counting true positives, false
-            negatives, and false positives.
-        - "weighted": Calculate metrics for each label and find their weighted
-            mean by support.
-        - "none": Calculate metrics for each label and return the metric for
-            every label.
+        List of metrics for evaluation; see ``SUPPORTED_METRICS``.
+    config_name : str, default="multiclass"
+        Retained for backwards compatibility; scikit-learn infers the
+        configuration from the labels, so this is unused.
+    average : str, default="macro"
+        Averaging method: "macro", "micro", "weighted" or "none" (per-label).
 
     Returns
     -------
     dict
         A dictionary with the computed metrics scores.
-
-    Notes
-    -----
-    The function uses the HuggingFace evaluate library to compute metrics
-    scores with macro-averaging by default, which calculates metrics for each
-    label and finds their unweighted mean.
     """
     logits, labels = eval_pred
     predictions = np.argmax(logits, axis=-1)
+    if len(predictions) != len(labels):
+        raise ValueError(
+            f"Got {len(predictions)} predictions but {len(labels)} labels"
+        )
+    return compute_label_metrics(
+        labels, predictions, metrics, average=average
+    )
 
-    results = {}
-    for metric in metrics:
-        if metric == "accuracy":
-            m = evaluate.load(metric)
-            result = m.compute(predictions=predictions, references=labels)
-        else:
-            m = evaluate.load(metric, config_name=config_name)
-            result = m.compute(
-                predictions=predictions, references=labels, average=average
-            )
-        results.update(result)
 
-    return results
+def classification_report_df(
+    y_true: Sequence, y_pred: Sequence, labels: list | None = None
+) -> pd.DataFrame:
+    """Per-label precision, recall, F1 and support plus average rows.
+
+    Parameters
+    ----------
+    y_true : Sequence
+        Ground truth labels.
+    y_pred : Sequence
+        Predicted labels.
+    labels : list | None, default=None
+        Label set and order. Defaults to the sorted union seen in the data.
+
+    Returns
+    -------
+    pd.DataFrame
+        One row per label, then "macro avg" and "weighted avg" rows, with
+        columns precision, recall, f1 and support.
+    """
+    if labels is None:
+        labels = sorted(set(y_true) | set(y_pred), key=str)
+    report = skm.classification_report(
+        y_true,
+        y_pred,
+        labels=labels,
+        output_dict=True,
+        zero_division=0,
+    )
+    rows = [str(label) for label in labels] + ["macro avg", "weighted avg"]
+    df = pd.DataFrame(report).T.loc[rows]
+    df = df.rename(columns={"f1-score": "f1"})
+    df["support"] = df["support"].astype(int)
+    return df

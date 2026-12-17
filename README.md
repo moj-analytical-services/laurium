@@ -457,6 +457,114 @@ illustrates a couple of different ways of fine-tuning transformer models using
 Laurium's encoder-only methods. This notebook is best run in marimo's edit
 mode, allowing the user to view both the code and the output at the same time.
 
+## Human labelling
+
+Laurium includes a simple labelling app so that people (not models) can label
+a sample of records against the same schema you use for LLM extraction. The
+labels can be used as a gold standard to evaluate model output, or to
+fine-tune a model. Labellers never see model predictions.
+
+Install the extra:
+
+```bash
+pip install "laurium[labelling]"
+```
+
+### Try it with demo data
+
+Laurium comes with 200 customer-feedback records for trying the tools. They
+are entirely synthetic: written for Laurium about a made-up organisation, with
+no real people, contact details or references. `create_demo_project` builds a
+project from them in one step, pre-filled with labels from three fictional
+labellers (`alice`, `bob` and `carol`), so the coordinator results below have
+something to show straight away:
+
+```python
+from laurium.labelling import create_demo_project
+
+demo = create_demo_project("labelling-demo-prefilled")
+demo.progress()  # each fictional labeller is part-way through
+```
+
+Run `laurium-label labelling-demo-prefilled --labeller bob` to see the app
+pick up where `bob` left off. The pre-filled labels are illustrative, not
+reference answers.
+
+### Coordinator: set up a project
+
+This example uses the demo records; use your own DataFrame with a `text`
+column in practice.
+
+```python
+from typing import Literal
+
+from laurium.labelling import LabellingProject, load_demo
+
+data = load_demo().data  # fictional demo records; or pd.read_csv(...)
+
+schema = {
+    "sentiment": Literal["positive", "negative", "neutral"],
+    "urgency": Literal[1, 2, 3, 4, 5],
+    "department": Literal["IT", "Support", "Product", "Sales", "Other"],
+    "action_required": Literal["yes", "no"],
+}
+descriptions = {
+    "sentiment": "Customer's emotional tone",
+    "urgency": "How quickly this needs attention (1=low, 5=urgent)",
+    "department": "Which department should handle this",
+    "action_required": "Whether immediate action is needed",
+}
+
+project = LabellingProject.create(
+    data,
+    schema,
+    location="labelling-demo",  # on the AP: "s3://my-bucket/labelling/feedback"
+    labellers=["alice", "bob", "carol"],  # AP usernames
+    descriptions=descriptions,
+    id_column="feedback_id",  # optional; ids are generated if omitted
+    overlap=0.1,  # 10% of records are labelled by everyone
+    seed=42,
+)
+project.access_paths()  # the S3 path to grant each labeller
+```
+
+`load_demo()` also returns the matching schema and descriptions, so
+`data, schema, descriptions = load_demo()` is enough for a quick start;
+`load_demo(20)` gives a smaller, repeatable subset.
+
+Each labeller only gets their own records. On the Analytical Platform, grant
+each labeller read/write access in Control Panel with *Paths* restricted to
+the value from `project.access_paths()`; the coordinator needs access to the
+whole project location.
+
+### Labellers: label records
+
+To try the app locally on the demo project:
+
+```bash
+laurium-label labelling-demo --labeller alice
+```
+
+On Analytical Platform JupyterLab, labellers open a terminal and run
+`laurium-label s3://my-bucket/labelling/feedback` (their username is
+detected automatically), then open
+`https://<your-username>-jupyter-lab-tunnel.tools.analytical-platform.service.justice.gov.uk`.
+Labellers can save, flag a record as unsure, add a comment, go back and
+change answers, and stop and resume at any time.
+
+### Coordinator: check progress and get results
+
+```python
+project = LabellingProject.open("labelling-demo")  # or the s3:// location
+project.progress()  # labelled / flagged / remaining per labeller
+project.collect()  # one row per labeller per record
+project.consensus()  # one row per record, with agreement status
+project.agreement()  # percent agreement and Cohen's/Fleiss' kappa
+```
+
+See [docs/labelling.md](docs/labelling.md) for the full coordinator guide and
+a one-page guide to share with labellers.
+
 ## Supported Models
 
 ### Ollama (Local)
@@ -481,6 +589,9 @@ Supported Bedrock models:
 | **encoder_models** | `nli` | Natural Language Inference models for text analysis |
 | | `fine_tune` | Fine-tune transformer models for custom tasks |
 | | `setfit` | SetFit architecture for few-shot classification |
+| **labelling** | `project` | Coordinator API: create projects, track progress, collect labels and measure agreement |
+| | `demo` | Fictional demo data (`load_demo`) and one-step pre-filled demo projects (`create_demo_project`) |
+| | `app` / `cli` | Marimo labelling app launched with the `laurium-label` command |
 
 ## Contributing
 

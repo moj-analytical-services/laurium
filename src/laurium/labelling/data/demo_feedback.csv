@@ -1,0 +1,213 @@
+feedback_id,text,channel,received_on,sim_sentiment,sim_urgency,sim_department,sim_action_required
+FB-0001,How do I switch from monthly to annual billing?,app review,2026-03-30,neutral,2,Sales,yes
+FB-0002,Dark mode makes some of the text invisible on the settings page.,app review,2026-05-02,negative,2,IT,yes
+FB-0003,Perhaps add a short video explaining the process for first-time users.,web form,2026-03-30,neutral,1,Product,no
+FB-0004,The chat bot keeps sending me round in circles. I just want to speak to a person.,web form,2026-03-21,negative,3,Support,yes
+FB-0005,Can't scan documents with the camera any more - the app says permission denied even though I've allowed it.,app review,2026-06-19,negative,3,IT,yes
+FB-0006,The pages load very slowly in the evenings. Not a disaster but it is frustrating.,email,2026-01-30,negative,2,IT,yes
+FB-0007,The translated guidance was really helpful for my mum. Merci beaucoup!,email,2026-04-14,positive,1,Support,no
+FB-0008,The leaflet you posted to me has the wrong opening hours on it.,email,2026-04-09,negative,3,Other,yes
+FB-0009,Can I pay quarterly instead of monthly?,email,2026-03-27,neutral,2,Sales,yes
+FB-0010,I was transferred four times and had to repeat my details each time.,phone,2026-05-27,negative,3,Support,yes
+FB-0011,"The site timed out while I was reading the guidance. Not a big problem, I just logged back in.",web form,2026-02-18,neutral,2,IT,no
+FB-0012,I don't really have an opinion either way.,web form,2026-06-22,neutral,1,Other,no
+FB-0013,Would you consider adding a printable checklist of the documents we need?,email,2026-03-02,neutral,2,Product,no
+FB-0014,My screen reader skips the main menu entirely. I can't get around the site without help.,web form,2026-04-09,negative,3,IT,yes
+FB-0015,Just browsing the plans for now. The comparison table is helpful.,web form,2026-04-05,neutral,1,Sales,no
+FB-0016,Great!,web form,2026-06-03,positive,1,Other,no
+FB-0017,Smooth from start to finish 😊,app review,2026-03-21,positive,2,Other,no
+FB-0018,"The site is a bit sluggish on mobile data, but I got there in the end.",web form,2026-02-21,neutral,2,IT,no
+FB-0019,Paying by direct debit is so much easier than remembering each month.,web form,2026-01-04,positive,2,Sales,no
+FB-0020,The person I spoke to was quite abrupt and didn't let me finish explaining.,phone,2026-03-07,negative,3,Support,yes
+FB-0021,What's the difference between the basic and premium plans? The comparison page isn't clear.,web form,2026-05-30,neutral,2,Sales,no
+FB-0022,"Not sure this is the right place, but the bus stop outside your building has moved.",web form,2026-01-02,neutral,2,Other,no
+FB-0023,Worth every penny.,app review,2026-06-12,positive,1,Sales,no
+FB-0024,The free trial was genuinely free - no surprise charges. Refreshing.,app review,2026-04-09,positive,1,Sales,no
+FB-0025,10/10,web form,2026-01-26,positive,1,Other,no
+FB-0026,A payment of £499 has gone out for a business plan I don't have. It has left me overdrawn. I need this reversed today.,email,2026-02-24,negative,5,Sales,yes
+FB-0027,Rang to ask whether the site would be down this weekend for maintenance. Got a clear answer.,phone,2026-04-11,neutral,1,IT,no
+FB-0028,Stop asking me to rate the app every time I open it!,app review,2026-02-27,negative,2,Other,no
+FB-0029,Checkout fails at the final step every time I try to buy the upgrade.,web form,2026-01-20,negative,3,Sales,yes
+FB-0030,Keep up the good work!,web form,2026-05-01,positive,1,Other,no
+FB-0031,The video guides are excellent. More of these please.,web form,2026-05-02,positive,2,Support,no
+FB-0032,"Your email footer says to reply to this address, but my replies bounce back.",email,2026-01-22,negative,2,Support,yes
+FB-0033,The character limit on the description box is far too short to explain my situation.,web form,2026-02-20,negative,3,Product,yes
+FB-0034,Just wanted to say thank you for sorting out my problem so quickly last week.,email,2026-02-14,positive,1,Support,no
+FB-0035,Two-step verification was easy to set up and I feel my account is safer. Thank you.,web form,2026-04-30,positive,2,IT,no
+FB-0036,Being able to upload photos straight from my phone has saved me a trip to the post office.,web form,2026-05-13,positive,2,Product,no
+FB-0037,Clear pricing with no hidden fees. That's rare these days.,web form,2026-05-12,positive,1,Sales,no
+FB-0038,"My invoice shows the wrong organisation name, so our finance team won't pay it.",email,2026-06-19,negative,3,Sales,yes
+FB-0039,"Good experience overall, would use again.",app review,2026-05-20,positive,2,Other,no
+FB-0040,Suggestion: let us reorder the items on the home screen.,web form,2026-02-28,neutral,1,Product,no
+FB-0041,The survey after my call was longer than the call itself.,email,2026-01-20,negative,1,Other,no
+FB-0042,Offline mode is a lifesaver on the train. Great work.,app review,2026-04-22,positive,1,IT,no
+FB-0043,The password reset email arrived after about ten minutes. It worked in the end but took longer than I expected.,web form,2026-06-15,neutral,2,IT,no
+FB-0044,Every time I try to change my email address I get sent back to the start of the form.,email,2026-06-26,negative,3,IT,yes
+FB-0045,"Do you have a paper version of the form for my neighbour, who doesn't use computers?",phone,2026-02-11,neutral,2,Other,yes
+FB-0046,Thank you to the team for the clear explanation in your last email. It made a real difference.,email,2026-02-12,positive,2,Support,no
+FB-0047,"There's no way to cancel an application once it's submitted, even if I made a mistake.",email,2026-01-07,negative,3,Product,yes
+FB-0048,"Since the latest version the app logs me out every few minutes, so I keep losing what I've typed.",app review,2026-01-26,negative,3,IT,yes
+FB-0049,"I am writing to complain about how my case has been handled over the last two months, and I would like this treated as a formal complaint.
+
+In March I applied online and received an acknowledgement saying I would hear back within ten working days. When I had heard nothing after four weeks I called the helpline. The adviser was polite but could not see my application on the system and asked me to send everything again, which I did by email the same afternoon. I was told it would be passed to the right team.
+
+Since then I have called five more times. Each time I have to explain everything from the beginning, and each time I am told someone will call me back. Nobody has. I care for my mother and cannot spend hours on hold during the day.
+
+Please can someone senior look at this, tell me what has happened to my application, and give me a date when I will have a decision. I would also like an explanation of why my original application was lost.",email,2026-04-11,negative,4,Support,yes
+FB-0050,The form asks for the same information on three different pages. It's very repetitive.,web form,2026-04-09,negative,3,Product,yes
+FB-0051,The new layout hides the 'my documents' section three clicks deep. Please bring back the old menu.,web form,2026-03-09,negative,2,Product,yes
+FB-0052,Nice to see the Welsh language option on every page now.,web form,2026-02-26,positive,2,Product,no
+FB-0053,The redesign looks clean and modern. Easy to use.,app review,2026-05-31,positive,1,Product,no
+FB-0054,The money has left my bank but the website says my payment failed. I don't want to pay twice - what do I do?,web form,2026-03-25,negative,5,IT,yes
+FB-0055,Please add an option to export my history to a spreadsheet.,app review,2026-05-27,neutral,1,Product,no
+FB-0056,The sales team were helpful and didn't push me into anything I didn't need.,phone,2026-06-24,positive,2,Sales,no
+FB-0057,Saw your stand at the community fair - very informative.,email,2026-02-27,positive,1,Other,no
+FB-0058,The questions about household income are confusing. I wasn't sure if they meant before or after tax.,web form,2026-02-06,negative,3,Product,yes
+FB-0059,The website has been down since about 8am and I have a payment deadline at noon. Please fix this urgently or tell me what to do.,email,2026-06-22,negative,5,IT,yes
+FB-0060,It would be helpful to be able to change the text size on the site.,web form,2026-04-25,neutral,2,Product,no
+FB-0061,The cookie banner keeps reappearing on every page even after I accept.,web form,2026-02-22,negative,2,IT,yes
+FB-0062,Logging in with my fingerprint is so much quicker now. Nice update.,app review,2026-04-23,positive,1,IT,no
+FB-0063,The renewal price is nearly double what I paid last year. Can you match my old rate?,email,2026-04-04,negative,3,Sales,yes
+FB-0064,Love the new dashboard - I can see everything at a glance.,web form,2026-06-13,positive,1,Product,no
+FB-0065,Nobody could tell me why my application was rejected. I need to know before I reapply.,phone,2026-02-16,negative,4,Support,yes
+FB-0066,Could the 'save draft' button be at the top as well as the bottom?,web form,2026-06-29,neutral,1,Product,no
+FB-0067,The step-by-step guide helped me fill in the form without needing to call.,web form,2026-06-19,positive,2,Support,no
+FB-0068,I need urgent help: my access to the service ends tomorrow and nobody has responded to my appeal.,web form,2026-02-02,negative,5,Support,yes
+FB-0069,"Your complaints form doesn't let me attach evidence, and the helpline is closed at weekends. How am I meant to complain?",web form,2026-01-30,negative,4,Support,yes
+FB-0070,"The site worked perfectly on my old laptop, which I didn't expect.",web form,2026-04-07,positive,2,IT,no
+FB-0071,Rang to ask whether charities get a discount. They're checking and will email me.,phone,2026-01-09,neutral,2,Sales,yes
+FB-0072,The app won't open at all on my phone since updating. It just shows a white screen.,app review,2026-02-24,negative,4,IT,yes
+FB-0073,The form won't accept surnames with an apostrophe or an accented letter such as é. I've had to misspell mine.,email,2026-03-20,negative,4,Product,yes
+FB-0074,Fine overall. A 'back to top' button on long pages would help.,web form,2026-06-25,neutral,1,Product,no
+FB-0075,"I've tried to log in three times this morning and each time it says my password is wrong, even after resetting it. I need to submit my form today.",web form,2026-06-29,negative,4,IT,yes
+FB-0076,The fire exit on the ground floor was blocked by boxes when I visited today. Someone could get hurt.,web form,2026-01-28,negative,5,Other,yes
+FB-0077,The 'next' button is at the bottom of a very long page and easy to miss. I thought the form was broken.,web form,2026-06-11,negative,3,Product,yes
+FB-0078,The opening hours on your website are wrong - I called at 5pm and was told the lines had closed at 4.,phone,2026-01-17,negative,3,Support,yes
+FB-0079,Notification settings are buried. I couldn't work out how to turn off marketing messages.,app review,2026-05-16,negative,2,Product,yes
+FB-0080,It would be good if the app had a dark mode.,app review,2026-06-03,neutral,1,Product,no
+FB-0081,"Since Tuesday I haven't been able to get past the login page on my laptop. I enter my details, get the verification code, type it in, and then the page just reloads and asks me to log in again.
+
+I've cleared my cookies, tried two different browsers and restarted the laptop. It works on my phone, so I don't think it's my account. I need to upload some documents this week and that's much easier on a proper keyboard.",email,2026-06-11,negative,4,IT,yes
+FB-0082,You have taken £240 from my account instead of £24. I can't pay my rent until this is refunded. Please treat this as urgent.,email,2026-02-10,negative,5,Sales,yes
+FB-0083,"The car park at your office was closed with no signs, and I missed my appointment.",email,2026-06-11,negative,3,Other,yes
+FB-0084,Just ringing to say I've moved and will update my details online.,phone,2026-01-21,neutral,1,Other,no
+FB-0085,"The date picker won't let me choose any date after March, so I can't book.",web form,2026-04-04,negative,3,IT,yes
+FB-0086,Are there any seasonal offers planned this year?,web form,2026-03-26,neutral,1,Sales,no
+FB-0087,Your renewal email says I'll be charged £89 tomorrow but I never agreed to auto-renew. Please stop this payment.,web form,2026-02-27,negative,4,Sales,yes
+FB-0088,The upload button does nothing in Firefox. I had to switch to another browser to attach my documents.,web form,2026-01-05,negative,3,IT,yes
+FB-0089,The new progress bar on applications is really reassuring.,email,2026-05-20,positive,2,Product,no
+FB-0090,Do you offer a discount for students? I couldn't find anything on the website.,web form,2026-03-02,neutral,2,Sales,yes
+FB-0091,I was promised a call back within 48 hours. It has been a week.,email,2026-04-30,negative,4,Support,yes
+FB-0092,Your letter arrived after the deadline it mentioned. How can I respond in time?,email,2026-03-16,negative,4,Other,yes
+FB-0093,The 'cancel subscription' button is hidden at the bottom of the account page. It shouldn't be this hard.,web form,2026-03-09,negative,2,Sales,yes
+FB-0094,I cancelled my subscription in April but I've still been charged for May.,email,2026-06-10,negative,3,Sales,yes
+FB-0095,The annual plan works out cheaper and the upgrade was painless.,email,2026-01-18,positive,2,Sales,no
+FB-0096,Your envelopes are so flimsy that my documents arrived torn.,email,2026-05-14,negative,2,Other,yes
+FB-0097,Good value for money. I'd recommend the annual plan to friends.,app review,2026-05-16,positive,2,Sales,no
+FB-0098,Is VAT included in the prices shown on your pricing page?,web form,2026-03-10,neutral,1,Sales,yes
+FB-0099,"Too many pop-ups asking for feedback. Ironically, here is my feedback.",web form,2026-02-17,negative,2,Product,yes
+FB-0100,Meh.,app review,2026-01-01,negative,1,Other,no
+FB-0101,Nothing to add.,web form,2026-06-19,neutral,1,Other,no
+FB-0102,Could you add an option to save a form as a PDF?,app review,2026-06-21,neutral,1,Product,no
+FB-0103,Please could you confirm you've received the documents I posted last week?,email,2026-02-13,neutral,2,Support,yes
+FB-0104,It would be nice to filter my history by date.,web form,2026-01-06,neutral,1,Product,no
+FB-0105,Called to ask about group pricing for our community centre. Waiting for a quote.,phone,2026-01-23,neutral,2,Sales,yes
+FB-0106,"I'm not receiving any of your emails any more, not even in spam. I think my notifications might be broken.",email,2026-01-13,negative,3,IT,yes
+FB-0107,Fine.,web form,2026-05-31,neutral,1,Other,no
+FB-0108,The adviser on chat closed the conversation before I'd finished typing.,web form,2026-06-11,negative,3,Support,yes
+FB-0109,I was charged a cancellation fee that wasn't mentioned anywhere when I signed up.,web form,2026-01-28,negative,3,Sales,yes
+FB-0110,I've been charged £12.99 twice this month for my subscription. Please refund the duplicate payment.,email,2026-05-16,negative,4,Sales,yes
+FB-0111,The reception desk at your offices isn't wheelchair accessible. I had to wait outside.,phone,2026-02-02,negative,3,Other,yes
+FB-0112,In-app chat says 'an agent will be with you shortly' and then nothing happens for an hour.,app review,2026-03-08,negative,3,Support,yes
+FB-0113,Who should I write to about a freedom of information request?,email,2026-04-19,neutral,2,Other,yes
+FB-0114,It would be handy to see how long applications usually take.,app review,2026-05-11,neutral,2,Product,no
+FB-0115,The guidance uses a lot of jargon. Plain English would help.,email,2026-06-08,negative,2,Product,yes
+FB-0116,The summary page is useful but it would be better if I could edit answers from there.,web form,2026-01-09,neutral,2,Product,no
+FB-0117,Could I get a copy of the letter you sent in February? I seem to have mislaid it.,email,2026-02-05,neutral,2,Support,yes
+FB-0118,"A few thoughts after using the new application form.
+
+The good: it's much shorter than before, the progress bar is helpful and I like being able to save and come back later.
+
+The not so good: the household section asks the same questions twice, and it isn't clear whether income means before or after tax. I'd also like to be able to change an answer from the summary page rather than clicking back through every step.",email,2026-02-20,neutral,2,Product,yes
+FB-0119,Face unlock stopped working after the update so I have to type my password every time.,app review,2026-02-26,negative,3,IT,yes
+FB-0120,Your marketing emails keep arriving even though I've unsubscribed twice.,email,2026-06-30,negative,2,Sales,yes
+FB-0121,Any plans for a widget showing my next appointment?,app review,2026-05-21,neutral,2,Product,no
+FB-0122,Reminders before appointments are brilliant.,app review,2026-02-27,positive,1,Product,no
+FB-0123,Why did you remove the calendar view? It was the only thing I used.,app review,2026-06-25,negative,2,Product,yes
+FB-0124,N/A,web form,2026-04-01,neutral,1,Other,no
+FB-0125,"Quick, polite and helpful. Couldn't ask for more.",phone,2026-04-01,positive,1,Support,no
+FB-0126,Called to check my details were correct. They were.,phone,2026-03-20,neutral,1,Support,no
+FB-0127,Why does every organisation want feedback these days?,email,2026-01-27,negative,1,Other,no
+FB-0128,The colour contrast on the buttons is too low - grey on light grey is hard to read.,app review,2026-06-19,negative,2,Product,yes
+FB-0129,"Lovely adviser, really put my mind at rest.",phone,2026-01-03,positive,1,Support,no
+FB-0130,No comments.,web form,2026-02-01,neutral,1,Other,no
+FB-0131,"The person on the sales line said the discount applied, but my bill doesn't show it.",phone,2026-02-11,negative,3,Sales,yes
+FB-0132,The price went up from £4.99 to £7.99 with no warning. Very disappointing.,app review,2026-02-20,negative,3,Sales,no
+FB-0133,I received a letter meant for a previous tenant with their personal details in it. I've kept it safe - how do I return it?,web form,2026-01-24,negative,4,Other,yes
+FB-0134,The calendar integration is a really thoughtful feature.,app review,2026-01-04,positive,2,Product,no
+FB-0135,I've been on hold for over an hour on three separate days this week. This is not acceptable.,phone,2026-05-03,negative,4,Support,yes
+FB-0136,Not happy with the service overall but can't put my finger on why.,phone,2026-06-25,negative,2,Other,no
+FB-0137,I submitted my application and got an error screen. Now I can't tell if it went through and the deadline is tomorrow. Has it been received?,web form,2026-01-23,negative,5,IT,yes
+FB-0138,The drop-down list of countries is not in alphabetical order.,web form,2026-02-23,negative,2,Product,yes
+FB-0139,I've been charged for a premium plan I never signed up for. Please refund me and downgrade my account.,email,2026-04-02,negative,4,Sales,yes
+FB-0140,The in-app help messages actually answered my question. First time for everything!,app review,2026-06-17,positive,2,Support,no
+FB-0141,"App crashes every time I open the documents tab. Reinstalled twice, same thing.",app review,2026-05-06,negative,3,IT,yes
+FB-0142,I emailed two weeks ago and haven't had a reply. Could someone please get back to me?,email,2026-05-19,negative,3,Support,yes
+FB-0143,Thanks for the loyalty discount - much appreciated.,phone,2026-04-16,positive,1,Sales,no
+FB-0144,The new version is much faster and hasn't crashed once.,app review,2026-03-17,positive,2,IT,no
+FB-0145,Your adverts on social media are misleading about how quickly applications are processed.,app review,2026-02-06,negative,3,Other,yes
+FB-0146,The hold music is very loud. Otherwise the call was fine.,phone,2026-06-06,neutral,2,Support,no
+FB-0147,Nobody has acknowledged my complaint from last month.,email,2026-05-26,negative,3,Support,yes
+FB-0148,Brilliant.,web form,2026-01-05,positive,1,Other,no
+FB-0149,I waited 55 minutes on hold and then the call cut off. Nobody called me back.,phone,2026-05-10,negative,4,Support,yes
+FB-0150,The contact page is hard to find but once I found it the form was simple.,web form,2026-01-16,neutral,2,Support,no
+FB-0151,Your staff at the open day were lovely and the café was a nice touch.,email,2026-05-14,positive,1,Other,no
+FB-0152,The promo code from your newsletter says 'invalid' at checkout.,web form,2026-05-30,negative,3,Sales,yes
+FB-0153,The referral bonus was credited straight away. Nice touch.,web form,2026-01-24,positive,2,Sales,no
+FB-0154,The new search finally finds things. Well done.,app review,2026-03-20,positive,2,Product,no
+FB-0155,"The receipt says the payment is pending, but the money has left my account.",email,2026-01-23,negative,3,Sales,yes
+FB-0156,Just to let you know the link in your reminder email goes to a page that says 'not found'. I found the right page through the menu.,email,2026-04-13,neutral,2,IT,yes
+FB-0157,The upgrade went through instantly and I got the extra features straight away.,phone,2026-06-17,positive,1,Sales,no
+FB-0158,Live chat sorted my problem in five minutes. Brilliant service.,web form,2026-01-15,positive,2,Support,no
+FB-0159,"Everything was fine, thanks.",web form,2026-03-13,positive,1,Other,no
+FB-0160,Chat said an adviser would be available in 20 minutes. I'll try again tomorrow.,web form,2026-06-26,neutral,2,Support,no
+FB-0161,Can you tell me how long it usually takes to process a change of address?,email,2026-02-24,neutral,3,Support,yes
+FB-0162,The letter you sent me had my name spelled wrong.,phone,2026-01-24,negative,2,Other,yes
+FB-0163,I can't download my statement - the PDF is blank. I need it for my mortgage application this week.,email,2026-03-30,negative,4,IT,yes
+FB-0164,I'm only filling this in because the pop-up asked me to.,web form,2026-04-03,neutral,2,Other,no
+FB-0165,My account summary page is showing somebody else's address. That's really worrying - please look into it straight away.,phone,2026-04-30,negative,5,IT,yes
+FB-0166,I asked for my letters in large print months ago and they still arrive in tiny text.,email,2026-02-26,negative,4,Support,yes
+FB-0167,Clear headings and short paragraphs - the guidance is much easier to read than before.,web form,2026-06-22,positive,2,Product,no
+FB-0168,I was promised a refund within five working days. It has been three weeks.,email,2026-04-05,negative,4,Sales,yes
+FB-0169,The verification code expires before it even reaches my phone. I've been trying for two days.,web form,2026-02-21,negative,4,IT,yes
+FB-0170,Got 'Something went wrong' with no explanation when saving my draft. Tried again later and it worked.,web form,2026-06-23,negative,2,IT,yes
+FB-0171,I've been told three different things by three different people about my case and my deadline is Friday. I need a definite answer.,phone,2026-06-17,negative,5,Support,yes
+FB-0172,Do you have information available in Polish? My parents would find it helpful.,email,2026-04-01,neutral,2,Other,yes
+FB-0173,I think someone else has been into my account - there's a login from a device I don't own. Please help.,email,2026-01-05,negative,5,IT,yes
+FB-0174,Notifications come through twice sometimes. Doesn't really bother me.,app review,2026-04-19,neutral,1,IT,no
+FB-0175,The FAQ answer about refunds contradicts what the adviser told me on the phone.,web form,2026-04-11,negative,2,Support,yes
+FB-0176,Search works but takes a few seconds to show results.,web form,2026-01-27,neutral,2,IT,no
+FB-0177,Rang with a quick question about opening times. Answered straight away.,phone,2026-04-25,neutral,1,Support,no
+FB-0178,The help pages are fine but a bit wordy.,app review,2026-06-02,neutral,1,Support,no
+FB-0179,I was locked out of my account after the update and the verification text never comes through.,phone,2026-01-20,negative,4,IT,yes
+FB-0180,"Simple, clean, does what it says. Five stars.",app review,2026-05-11,positive,1,Product,no
+FB-0181,test,web form,2026-01-26,neutral,1,Other,no
+FB-0182,Please could you send me a VAT receipt for my last three payments?,email,2026-05-16,neutral,2,Sales,yes
+FB-0183,Lovely to deal with an organisation that actually listens.,web form,2026-03-17,positive,2,Other,no
+FB-0184,The adviser I spoke to was patient and explained everything clearly. Thank you.,phone,2026-01-02,positive,1,Support,no
+FB-0185,"The address finder doesn't recognise new-build properties, so I can't complete the form.",web form,2026-06-24,negative,3,Product,yes
+FB-0186,Really pleased the site now remembers my device. Much less hassle.,web form,2026-01-31,positive,1,IT,no
+FB-0187,The page shows <Error 502: Bad Gateway> & nothing else when I click 'Submit'. I've lost an hour of work.,web form,2026-04-18,negative,4,IT,yes
+FB-0188,Is your office in town open to the public? I'd rather speak to someone face to face.,email,2026-02-02,neutral,1,Other,yes
+FB-0189,Your reply just copied the FAQ and didn't answer what I asked.,email,2026-06-18,negative,3,Support,yes
+FB-0190,"Really friendly staff on the helpline, even though I was quite stressed.",phone,2026-05-14,positive,2,Support,no
+FB-0191,Love that I can switch between devices and pick up where I left off.,web form,2026-05-26,positive,1,Product,no
+FB-0192,I'm being charged in euros (€) even though I live in the UK. Please switch my account to pounds.,app review,2026-03-20,negative,3,Sales,yes
+FB-0193,"Wrong form, sorry - I meant to report a pothole!",web form,2026-03-26,neutral,2,Other,no
+FB-0194,The site looks a bit squashed on my tablet in landscape mode but everything still works.,web form,2026-04-25,neutral,1,IT,no
+FB-0195,Prices seem high compared with similar services. I might look elsewhere next year.,web form,2026-05-23,negative,2,Sales,no
+FB-0196,"I asked for correspondence by email only, but I keep getting letters as well.",email,2026-06-03,negative,3,Other,yes
+FB-0197,"The automated phone line told me to use the website, but the website tells me to call. Neither lets me reset my security questions.",phone,2026-01-04,negative,3,IT,yes
+FB-0198,The new form removed the option to say I need an interpreter. That's a big step backwards for people like my father.,email,2026-05-01,negative,4,Product,yes
+FB-0199,The security guard at the entrance was very helpful finding the right room.,phone,2026-01-20,positive,1,Other,no
+FB-0200,Wondering if the family plan covers more than four people.,app review,2026-02-22,neutral,2,Sales,yes

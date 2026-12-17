@@ -1,7 +1,8 @@
 # Feature specification: human labelling interface
 
-> **Status: proposed, not built.** Nothing described here exists in
-> `src/laurium/` yet. The module and function names are planned, not final.
+> **Status: built.** The package is `src/laurium/labelling/`. AC1–AC30 are
+> covered by unit tests. AC31–AC33 have been checked on one machine with a
+> local labelling location, but not yet in Analytical Platform workspaces.
 
 ## Problem statement
 
@@ -178,23 +179,29 @@ output, and a measure of how well labellers agree.
 
 ## Interfaces and constraints
 
-- **Package:** `src/laurium/labelling/`, planned as `schema.py`,
-  `allocation.py`, `store.py`, `identity.py`, `export.py`, `agreement.py`
-  and `app.py`. Only `app.py` imports marimo. `app.py` is excluded from the
-  coverage floor because it is checked by hand.
+- **Package:** `src/laurium/labelling/`, made up of `schema.py`,
+  `allocation.py`, `storage.py`, `store.py`, `identity.py`, `export.py`,
+  `agreement.py`, `app.py` and `__main__.py`. Only `app.py` imports marimo.
+  `app.py` is excluded from the coverage floor because it is checked by
+  hand.
 - **Inputs:** a pandas `DataFrame`, the name of its text column, an optional
   ID column, the schema and descriptions, labeller names, the overlap
   fraction, a seed and a labelling location.
-- **Storage:** a job's location holds the rows to label, the field
-  definitions as JSON, the allocation, and one small JSON record per saved
-  label under a separate prefix for each labeller. Plain S3 can't append to
-  a file, so each save writes a new object with a unique name and nothing is
-  overwritten. S3 access uses `boto3`, which is already a dependency, and
-  the standard AWS credential chain.
-- **Running the app:** the Analytical Platform's JupyterLab guidance says a
+- **Storage:** a job's location holds `job.json`, which contains the rows to
+  label, the field definitions and the allocation. It also holds one small
+  JSON record per saved label, at
+  `labels/<labeller>/<UTC time>-<random id>.json`. Plain S3 can't append to
+  a file, so each save writes a new object with a unique name. S3 writes
+  use `If-None-Match`, so an existing object is never overwritten. S3 access
+  uses `boto3`, which is already a dependency, and the standard AWS
+  credential chain.
+- **Running the app:** `python -m laurium.labelling LOCATION` serves the
+  app with `marimo run` on `127.0.0.1:8081`, and `--port` and `--host`
+  change that. The Analytical Platform's JupyterLab guidance says a
   workspace app must listen on port 8081. The app is then reached at the
-  user's own tunnel address, which only that user can open. How this works
-  in other workspace types, such as Visual Studio Code, isn't yet confirmed.
+  user's own tunnel address, which only that user can open. Whether the
+  app works through that tunnel, and how it runs in other workspace types
+  such as Visual Studio Code, isn't yet confirmed.
 - **Access:** every labeller needs read and write access to the job's S3
   prefix, granted through the Control Panel. Every labeller can read every
   row in the job, not only their own allocation. Every labeller can also
@@ -232,11 +239,10 @@ CI runs Ruff and pytest with coverage on Python 3.13 and 3.14.
 
 ## Open questions
 
-- How does the app reliably read the platform username in a workspace? A
-  short investigation will decide. Until then, or if the lookup doesn't
-  work through the workspace tunnel, the app uses the typed name (AC21).
-  Candidates are environment variables, which a user can change, and the
-  AWS identity returned by `sts.get_caller_identity`, which a user can't
-  easily change.
+- Does the platform username lookup work in a real workspace?
+  `identity.py::platform_username` reads it from the AWS identity returned
+  by `sts.get_caller_identity`, expecting a role named
+  `alpha_user_<username>`. That role name hasn't been confirmed in a
+  workspace. If the lookup fails, the app asks for a typed name (AC21).
 - Does the app run the same way in Visual Studio Code workspaces as in
   JupyterLab?

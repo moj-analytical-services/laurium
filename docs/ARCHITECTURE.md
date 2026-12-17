@@ -9,8 +9,8 @@ the answer into one column per field. Laurium also provides tools for
 keyword context extraction, fine-tuning smaller encoder models and generating
 synthetic data.
 
-A human labelling interface is proposed and not built. It is described under
-[Proposed: labelling](#proposed-labelling) and specified in
+`src/laurium/labelling/` lets people label text by hand against the same
+schema, as described under [Labelling](#labelling) and specified in
 [SPECIFICATION.md](SPECIFICATION.md).
 
 ## Components
@@ -70,6 +70,7 @@ examples. They use the package and are not part of it.
 | `laurium` | LLM extraction, loading, spaCy, metrics |
 | `laurium[encoder]` | `torch`, `transformers`, `peft`, `setfit` and others |
 | `laurium[notebooks]` | `marimo`, `altair` |
+| `laurium[labelling]` | `marimo`, `scikit-learn`, `statsmodels` |
 | `laurium[all]` | All of the above |
 
 The spaCy `en_core_web_sm` model is installed separately, as the README
@@ -104,15 +105,11 @@ External systems:
 - **Hugging Face:** model weights, datasets and metrics for the encoder
   models and `compute_metrics`.
 
-## Proposed: labelling
+## Labelling
 
-> **Not built.** This section describes the planned design. Behaviour and
-> acceptance criteria are in [SPECIFICATION.md](SPECIFICATION.md).
-
-A planned package, `src/laurium/labelling/`, lets people label text by hand
-against the same schema used for extraction. All logic sits in plain
-modules. A marimo app is a thin layer on top, so the logic can be tested
-without a browser.
+`src/laurium/labelling/` lets people label text by hand against the same
+schema used for extraction. All logic sits in plain modules. A marimo app is
+a thin layer on top, so the logic can be tested without a browser.
 
 The analyst sets up a job at a shared S3 prefix. Each labeller runs the app
 in their own Analytical Platform workspace, where workspaces are private, so
@@ -123,40 +120,41 @@ directory works the same way for tests and single-user runs.
 | --- | --- |
 | `schema.py` | Read fields from the schema; check and convert values |
 | `allocation.py` | Assign rows to labellers, with shared rows for all |
-| `store.py` | Read and write job files and label records, local or S3 |
+| `storage.py` | Read and write objects in a local folder or S3 prefix |
+| `store.py` | Set up jobs; save, read and validate label records |
 | `identity.py` | Find the labeller's platform username |
 | `export.py` | Wide and long label tables |
 | `agreement.py` | Cohen's or Fleiss' kappa per field |
 | `app.py` | marimo interface; the only module importing marimo |
+| `__main__.py` | `python -m laurium.labelling`, which serves `app.py` |
 
 ```mermaid
 flowchart LR
     subgraph analyst[Analyst workspace]
-        df[DataFrame] --> setup[set up job]
+        df[DataFrame] --> setup[create_job]
         schema[schema + descriptions] --> setup
-        exp[export] --> wide[wide table]
-        exp --> long[shared-row long table]
-        long --> agree[agreement]
+        exp[read_labels] --> wide[wide_table]
+        exp --> long[long_table]
+        exp --> agree[agreement]
     end
     subgraph s3[Shared S3 prefix]
-        job[(rows, fields, allocation)]
-        recs[(one record per label, per labeller)]
+        job[(job.json: rows, fields, allocation)]
+        recs[(labels/: one record per save)]
     end
     subgraph labeller[Each labeller's workspace]
         app[marimo app]
-        id[platform username] --> app
+        id[platform username or typed name] --> app
     end
     setup --> job
     job --> app
-    app -->|new record per save| recs
+    app -->|save_label| recs
     recs --> exp
     job --> exp
 ```
 
 Each save writes a new object, so labellers never overwrite each other and
-the full history is kept. A new `labelling` extra will hold `marimo`,
-`scikit-learn` and `statsmodels`, and `all` will include it. Hosting the app
-centrally is later work.
+the full history is kept. The latest record for each labeller and row is
+the one used. Hosting the app centrally is later work.
 
 ## Operational constraints
 
@@ -168,8 +166,9 @@ centrally is later work.
 - **Data:** MoJ data is never committed, as
   [CODING_STANDARDS.md](CODING_STANDARDS.md) sets out. Free text may be
   sensitive, so logs must not contain it.
-- **Logging:** only `extract.py::BatchExtractor` logs, through a
-  module-level logger. Conventions are in [LOGGING.md](LOGGING.md).
+- **Logging:** `extract.py::BatchExtractor` and the `labelling` modules
+  log through module-level loggers. Labelling logs hold row IDs and counts,
+  never text or label values. Conventions are in [LOGGING.md](LOGGING.md).
 - **Testing:** tests run without network, credentials or real models, as
   [TESTING.md](TESTING.md) describes. Pull requests run Ruff format and
   lint checks, and pytest with coverage on Python 3.13 and 3.14. Coverage
@@ -193,9 +192,9 @@ centrally is later work.
 - **Heavy machine learning dependencies are optional.** Most users only
   need LLM extraction, so `torch` and `transformers` stay in the `encoder`
   extra.
-- **Labelling (proposed): logic separate from the interface.** This keeps
-  the logic testable and allows the interface to change later.
-- **Labelling (proposed): one S3 object per label.** Plain S3 can't append,
-  and a shared file would let labellers overwrite each other. Separate
-  objects need no database or locking. Reading many small objects is slower,
-  but jobs are sized for human labelling, so this is acceptable.
+- **Labelling: logic separate from the interface.** This keeps the logic
+  testable and allows the interface to change later.
+- **Labelling: one S3 object per label.** Plain S3 can't append, and a
+  shared file would let labellers overwrite each other. Separate objects
+  need no database or locking. Reading many small objects is slower, but
+  jobs are sized for human labelling, so this is acceptable.

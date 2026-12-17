@@ -106,6 +106,8 @@ python -c "import spacy; nlp = spacy.load('en_core_web_sm'); print('✓ spaCy mo
 **What's included with `laurium[all]`:**
 - Encoder-based models for fine-tuning and training
 - Notebook dependencies (marimo, altair) for interactive notebooks
+- Labelling dependencies (marimo, scikit-learn, statsmodels) for
+  [human labelling](#human-labelling)
 - All advanced ML features (excluding spaCy model - see Step 2 above)
 
 #### Installation Quick Reference
@@ -113,6 +115,7 @@ python -c "import spacy; nlp = spacy.load('en_core_web_sm'); print('✓ spaCy mo
 | Use Case | Installation Steps |
 |----------|-------------------|
 | **LLM text extraction (most users)** | `uv add laurium` |
+| **Human labelling** | `uv add "laurium[labelling]"` |
 | **Advanced features (spaCy + fine-tuning + notebooks)** | 1. `uv add laurium[all]`<br>2. Install spaCy model manually (see Step 2 above) |
 
 #### For Development/Testing
@@ -457,6 +460,100 @@ illustrates a couple of different ways of fine-tuning transformer models using
 Laurium's encoder-only methods. This notebook is best run in marimo's edit
 mode, allowing the user to view both the code and the output at the same time.
 
+## Human labelling
+
+`laurium.labelling` lets several people label text by hand against the same
+schema you give Laurium. Some rows go to every labeller, so you can measure
+how well they agree. Install it with `uv add "laurium[labelling]"`.
+
+### 1. Set up a job
+
+The analyst writes the rows, the fields and each labeller's rows to a
+labelling location. Use an S3 prefix (`s3://bucket/prefix`) that every
+labeller can read and write, or a local folder for a single user. Only the
+ID and text columns are stored.
+
+```python
+from typing import Literal
+
+import pandas as pd
+
+from laurium.labelling import create_job, open_storage
+
+data = pd.DataFrame(
+    {
+        "id": ["r1", "r2", "r3", "r4"],
+        "text": [
+            "I absolutely love this product!",
+            "This is the worst purchase I've ever made.",
+            "Great value for money.",
+            "Arrived broken and support never replied.",
+        ],
+    }
+)
+schema = {"ai_label": Literal[0, 1]}
+descriptions = {"ai_label": "Sentiment (1=positive, 0=negative)"}
+
+storage = open_storage("labelling-job")  # or "s3://bucket/prefix"
+job = create_job(
+    storage,
+    data,
+    text_column="text",
+    schema=schema,
+    descriptions=descriptions,
+    labellers=["alice", "bob"],
+    overlap_fraction=0.5,  # half the rows go to both labellers
+    seed=1,
+    id_column="id",
+)
+```
+
+### 2. Label
+
+Each labeller runs the app in their own workspace:
+
+```bash
+python -m laurium.labelling labelling-job
+```
+
+The app listens on `127.0.0.1:8081`, the port Analytical Platform
+workspaces expose; `--port` and `--host` change this. It shows one text at
+a time, with an input for each field, and saves every answer straight to
+the labelling location. Labellers can mark a row "unsure", skip it, or go
+back and change an answer.
+
+The app takes the labeller's name from their Analytical Platform username.
+If it can't find it, the labeller types their name instead. Reading the
+username, and opening the app through the workspace tunnel, haven't yet
+been tested in a workspace.
+
+### 3. Export and measure agreement
+
+```python
+from laurium.labelling import (
+    agreement,
+    load_job,
+    long_table,
+    open_storage,
+    read_labels,
+    wide_table,
+)
+
+storage = open_storage("labelling-job")
+job = load_job(storage)
+records = read_labels(storage, job)
+
+labels = wide_table(job, records)  # one row per row and labeller
+shared = long_table(job, records)  # shared rows, one row per field
+scores = agreement(job, records)  # kappa per field on the shared rows
+```
+
+`wide_table` has the same field columns as Laurium's extraction output, plus
+`labeller` and `status`. `agreement` gives Cohen's kappa for two labellers
+and Fleiss' kappa for more, for `Literal`, `bool` and `list[Literal]`
+fields. Shared rows that not every labeller has labelled, including rows
+skipped or marked "unsure", are left out and counted in `n_excluded`.
+
 ## Supported Models
 
 ### Ollama (Local)
@@ -481,6 +578,10 @@ Supported Bedrock models:
 | **encoder_models** | `nli` | Natural Language Inference models for text analysis |
 | | `fine_tune` | Fine-tune transformer models for custom tasks |
 | | `setfit` | SetFit architecture for few-shot classification |
+| **labelling** | `store` | Set up labelling jobs and save and read labels |
+| | `export` | Wide and long tables of human labels |
+| | `agreement` | Cohen's or Fleiss' kappa between labellers |
+| | `app` | marimo labelling app, run with `python -m laurium.labelling` |
 
 ## Contributing
 

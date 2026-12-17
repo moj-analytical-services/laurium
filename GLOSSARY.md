@@ -43,10 +43,20 @@ between Labellers can be measured. All other Records are each labelled by
 exactly one Labeller.
 _Avoid_: Gold set, calibration set
 
+**Response**:
+What a **Labeller** last recorded for one **Record**: either a value for every
+**Field**, or a **Skip**.
+_Avoid_: Answer, annotation
+
 **Skip**:
 A **Labeller**'s explicit decision not to label a **Record**, with an optional
 reason. A Skip is recorded and is distinct from a label.
 _Avoid_: Unsure, abstain, N/A
+
+**Simulated Response**:
+A **Response** generated for a demo on behalf of a **Labeller**, rather than
+given by a person. It looks the same as any other Response in the results.
+_Avoid_: Fake label, synthetic label
 
 **Guidelines**:
 Free-form instructions telling **Labellers** how to apply the **Schema**,

@@ -493,6 +493,51 @@ can read and change every Assignment, so control access with your storage
 permissions. See [ADR 0001](adr/0001-local-file-based-labelling-first.md)
 for why.
 
+### Try it with demo data
+
+To try the app on invented customer feedback, run:
+
+```bash
+python -m laurium.labelling.demo
+```
+
+This creates a project for alice, bob and carol, fills in Simulated Responses
+for bob (all his Records) and carol (most of hers), and opens the app as
+alice. It prints the project location; pass `--location` to choose it, and
+run the command again with the same location to carry on where you left off.
+
+To build your own demo, use the demo data with the rest of the API:
+
+```python
+from laurium.labelling import create_assignments, merge_assignments
+from laurium.labelling.demo import (
+    DEMO_DESCRIPTIONS,
+    DEMO_GUIDELINES,
+    DEMO_SCHEMA,
+    load_demo_records,
+    simulate_responses,
+)
+
+create_assignments(
+    load_demo_records(),  # columns: feedback_id, text, channel
+    DEMO_SCHEMA,
+    DEMO_DESCRIPTIONS,
+    labellers=["alice", "bob"],
+    location="demo-labelling",
+    text_column="text",
+    id_column="feedback_id",
+    context_columns=["channel"],
+    guidelines=DEMO_GUIDELINES,
+    overlap=0.25,
+    seed=0,
+)
+simulate_responses("demo-labelling", ["bob"], completion=0.6, seed=0)
+merge_assignments("demo-labelling").progress
+```
+
+Simulated Responses mostly match what the demo author intended, with
+occasional disagreement, so `agreement()` gives realistic results.
+
 ## Notebooks
 
 The [`notebooks/` directory](

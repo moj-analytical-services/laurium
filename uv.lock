@@ -1707,6 +1707,9 @@ encoder = [
     { name = "torch" },
     { name = "transformers" },
 ]
+labelling = [
+    { name = "marimo" },
+]
 notebooks = [
     { name = "altair" },
     { name = "marimo" },
@@ -1749,6 +1752,7 @@ requires-dist = [
     { name = "langchain-ollama", specifier = ">=0.0.2" },
     { name = "langchain-openai", specifier = ">=0.0.5" },
     { name = "marimo", marker = "extra == 'all'", specifier = ">=0.14.11" },
+    { name = "marimo", marker = "extra == 'labelling'", specifier = ">=0.14.11" },
     { name = "marimo", marker = "extra == 'notebooks'", specifier = ">=0.14.11" },
     { name = "numpy", specifier = ">=2.0.0" },
     { name = "optuna", marker = "extra == 'all'", specifier = ">=4.5.0" },
@@ -1771,7 +1775,7 @@ requires-dist = [
     { name = "transformers", marker = "extra == 'all'", specifier = ">5.10.0,<6" },
     { name = "transformers", marker = "extra == 'encoder'", specifier = ">5.10.0,<6" },
 ]
-provides-extras = ["encoder", "notebooks", "all"]
+provides-extras = ["encoder", "notebooks", "labelling", "all"]
 
 [package.metadata.requires-dev]
 dev = [

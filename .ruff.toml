@@ -11,6 +11,9 @@ select = ["B", "D", "E", "F", "I", "N"]
     "N806",
     "D100",
 ]
+"src/laurium/labelling/_app.py" = [ # marimo passes cell outputs as arguments
+    "N803",
+]
 
 [lint.pydocstyle]
 convention = "numpy"

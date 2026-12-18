@@ -191,25 +191,52 @@ def test_elicit_ordinal_with_unequal_steps():
     assert table.similarity("low", "mid") > table.similarity("mid", "high")
 
 
-def test_elicit_tree_asks_again_after_an_unusable_tree():
-    """An unusable tree is explained and asked again."""
+def test_elicit_tree_builds_it_from_one_line_answers():
+    """Each class is asked for its group, and new groups are asked about."""
+    messages = []
+    ask, prompts = scripted(
+        "tree",
+        "",  # child: top level
+        "female",  # daughter
+        "female",  # step-daughter
+        "male",  # son
+        "child",  # female
+        "child",  # male
+        "y",
+    )
+    table = sim.elicit_similarity(
+        ["child", "daughter", "step-daughter", "son"],
+        ask=ask,
+        say=messages.append,
+    )
+    assert table.data_type == sim.TREE
+    assert table.similarity("daughter", "step-daughter") > table.similarity(
+        "daughter", "son"
+    )
+    assert any("female" in prompt for prompt in prompts)
+    assert any("    female" in message for message in messages)
+
+
+def test_elicit_tree_rejects_loops_and_starts_again_if_not_right():
+    """A loop is explained and asked again; "n" redoes the whole tree."""
     messages = []
     ask, _ = scripted(
         "tree",
-        "a",
-        "",  # a tree with only "a": classes b and c missing
-        "root",
-        "    a",
-        "    b",
-        "        c",
-        "",
+        "b",  # a is inside b
+        "a",  # b inside a: a loop
+        "",  # b: top level
+        "",  # c: top level
+        "n",  # not right
+        "",  # a: top level
+        "a",  # b inside a
+        "a",  # c inside a
+        "y",
     )
     table = sim.elicit_similarity(
         ["a", "b", "c"], ask=ask, say=messages.append
     )
-    assert any("cannot be used" in message for message in messages)
-    assert table.data_type == sim.TREE
-    assert table.similarity("b", "c") > table.similarity("a", "c")
+    assert any("loop" in message for message in messages)
+    assert table.similarity("a", "b") > table.similarity("b", "c")
 
 
 def test_elicit_other_asks_for_each_pair_and_rejects_non_numbers():

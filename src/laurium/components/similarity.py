@@ -441,26 +441,73 @@ def _elicit_ordinal(
     return ordinal_similarity(ordered, gaps)
 
 
+def _group_loops(
+    parents: dict[str, str | None], name: str, group: str
+) -> bool:
+    """Say whether putting ``name`` under ``group`` would make a loop."""
+    current: str | None = group
+    while current is not None:
+        if current == name:
+            return True
+        current = parents.get(current)
+    return False
+
+
+def _tree_from_parents(parents: dict[str, str | None]) -> dict:
+    """Nest the names under the group each one was said to belong to."""
+
+    def below(group: str | None) -> dict:
+        return {
+            name: below(name)
+            for name, parent in parents.items()
+            if parent == group
+        }
+
+    return below(None)
+
+
+def _format_tree(tree: dict, depth: int = 0) -> list[str]:
+    lines = []
+    for name, children in tree.items():
+        lines.append("    " * depth + name)
+        lines.extend(_format_tree(children, depth + 1))
+    return lines
+
+
 def _elicit_tree(
     names: tuple[str, ...],
     ask: Callable[[str], str],
     say: Callable[[str], None],
 ) -> SimilarityTable:
     say(
-        "Write the tree as an indented outline, one name per line, with "
-        "narrower categories indented under broader ones. Every class must "
-        "appear once. End with an empty line. For example:\n"
-        "  child\n    female\n      daughter\n      step-daughter\n"
-        "    male\n      son"
+        "For each class, type the broader group it belongs to, or press "
+        "Enter if it is at the top. A group can have any name (for example "
+        "'female'); each group you name is then asked about too, so you can "
+        "build the tree up level by level."
     )
     while True:
-        lines = []
-        while (line := ask("")).strip():
-            lines.append(line)
-        try:
-            return tree_similarity(names, parse_tree_text("\n".join(lines)))
-        except ValueError as error:
-            say(f"That tree cannot be used: {error} Please enter it again.")
+        parents: dict[str, str | None] = {}
+        queue = list(names)
+        while queue:
+            name = queue.pop(0)
+            while True:
+                group = ask(f"Broader group of '{name}' (Enter if none): ")
+                group = group.strip()
+                if group == name:
+                    say("Something cannot be its own group.")
+                elif group and _group_loops(parents, name, group):
+                    say(f"'{group}' is inside '{name}': that is a loop.")
+                else:
+                    break
+            parents[name] = group or None
+            if group and group not in parents and group not in queue:
+                queue.append(group)
+        tree = _tree_from_parents(parents)
+        say("The tree is:\n" + "\n".join(_format_tree(tree)))
+        reply = ask("Is this right? (y/n): ").strip().lower()
+        if reply.startswith("y"):
+            return tree_similarity(names, tree)
+        say("Let's go through it again.")
 
 
 def _elicit_pairwise(

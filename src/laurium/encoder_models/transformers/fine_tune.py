@@ -84,7 +84,7 @@ class FineTuner:
         Parameters
         ----------
         metrics: list[str]
-            List of metrics for evaluation
+            Local metrics: accuracy, f1, precision, and recall.
         model_init : dict[str, Any]
             Arguments for model initialization including model name/path and
             other parameters passed to

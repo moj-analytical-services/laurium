@@ -126,15 +126,16 @@ class BatchExtractor:
             batch_results = self.chain.batch(
                 [{"text": text} for text in texts],
                 {"max_concurrency": self.max_concurrency},
+                return_exceptions=True,
             )
             processed_results = []
             for result in batch_results:
-                # If processing successful unpack dictionary of attributes
-                # otherwise set fields to None
-                if result:
-                    processed_results.append(result.__dict__)
-                else:
+                if isinstance(result, OutputParserException) or result is None:
                     processed_results.append(failure_result)
+                elif isinstance(result, BaseException):
+                    raise result
+                else:
+                    processed_results.append(result.__dict__)
             # Check if batch processing was fully successful
             if not any(
                 result is failure_result for result in processed_results

@@ -1,9 +1,11 @@
 """Test NLI model functions."""
 
+from unittest.mock import Mock
+
 import pytest
 import torch
 
-from laurium.encoder_models.transformers import preprocess
+from laurium.encoder_models.transformers import nli, preprocess
 
 
 @pytest.fixture(name="hypothesis")
@@ -267,3 +269,39 @@ def test_tensor_dataset_to_dataloader(
     ):
         assert torch.equal(loader_col1, expected_col1)
         assert torch.equal(loader_col2, expected_col2)
+
+
+@pytest.mark.parametrize("with_token_types", [True, False])
+def test_prediction_receives_named_tokenizer_fields(
+    monkeypatch, with_token_types
+):
+    """Forward the correct tensors even with reordered or additional fields."""
+    encoded = {
+        "attention_mask": torch.tensor([[1, 0]]),
+        "length": torch.tensor([2]),
+        "input_ids": torch.tensor([[7, 0]]),
+    }
+    if with_token_types:
+        encoded["token_type_ids"] = torch.tensor([[0, 1]])
+    tokenizer = Mock(return_value=encoded)
+    monkeypatch.setattr(
+        preprocess.AutoTokenizer,
+        "from_pretrained",
+        Mock(return_value=tokenizer),
+    )
+    model = Mock(return_value={"logits": torch.tensor([[0.0, 1.0]])})
+    monkeypatch.setattr(
+        nli.AutoModelForSequenceClassification,
+        "from_pretrained",
+        Mock(return_value=model),
+    )
+
+    loader = preprocess.Preprocessor("local", "claim").text_pair_to_dataloader(
+        ["context"], ["claim"]
+    )
+    nli.NLIModelPL("local").predict(loader)
+
+    forwarded = model.call_args.kwargs
+    assert set(forwarded) == set(encoded) - {"length"}
+    for key, tensor in forwarded.items():
+        assert torch.equal(tensor, encoded[key])
